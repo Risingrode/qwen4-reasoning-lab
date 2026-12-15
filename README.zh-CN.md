@@ -8,7 +8,7 @@
 [![license](https://img.shields.io/badge/license-Apache--2.0-0969da)](LICENSE)
 [![Hugging Face](https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-model%20%26%20evals-ffcc4d)](https://huggingface.co/collections/fuchang33/qwen4-reasoning-lab-6b2ce522b6c4721f06d46955)
 
-**[快速开始](#快速开始)** &nbsp;·&nbsp; **[产物与状态](#产物与状态)** &nbsp;·&nbsp; **[实验设计](#实验设计)** &nbsp;·&nbsp; **[训练前审计](#训练前审计)** &nbsp;·&nbsp; **[评测](#评测)** &nbsp;·&nbsp; **[训练配方](#训练配方)** &nbsp;·&nbsp; **[计划与预算](#计划与预算)** &nbsp;·&nbsp; **[局限](#局限与已知问题)**
+**[快速开始](#快速开始)** &nbsp;·&nbsp; **[产物与状态](#产物与状态)** &nbsp;·&nbsp; **[实验设计](#实验设计)** &nbsp;·&nbsp; **[训练前审计](#训练前审计)** &nbsp;·&nbsp; **[评测](#评测)** &nbsp;·&nbsp; **[算力记录](#算力运行记录)** &nbsp;·&nbsp; **[训练配方](#训练配方)** &nbsp;·&nbsp; **[计划与预算](#计划与预算)** &nbsp;·&nbsp; **[局限](#局限与已知问题)**
 
 [English](README.md) · 简体中文
 
@@ -235,6 +235,55 @@ pip install modal==1.7.1 && modal deploy scripts/modal_baseline.py && python scr
 <!-- gpu:end -->
 
 > **请谨慎看待这张表。** 这次对比用的模型、设置和原始日志还没有放进仓库，所以无法像上面的结果那样重新核对。显存小于 60 GB 的显卡装不下 Qwen4-35B-A3B 的 FP8 权重（60.2 GB），因此这张表并不是该模型在每块显卡上的速度。
+
+## 算力运行记录
+
+<!-- 填写方法：把 TBD 换成实测数字，不要填估计值；没有测的保留 TBD。
+     准确率、95% 区间、token 数：results/baseline-gpu/ 和 results/baseline-gpu-nothink/ 里的 RESULTS.md。
+     总提升及其区间、p 值：results/baseline-gpu/THINKING_GAIN.md。
+     显卡、vLLM、耗时、速度：environment.json（gpus、packages.vllm、eval_wall_seconds、completion_tokens_per_second）。
+     GPU 小时和费用：以平台账单为准，包含环境准备和下载模型的时间。
+     README.md 和 README.zh-CN.md 两边保持一致。 -->
+
+每次 GPU 运行后手动填写。`TBD` 表示**还没有测**。
+
+### 完整基线：全部 3,642 题
+
+| 测试集 | 题数 | 思考 | 95% 区间 | Token 数 | 直接回答 | 95% 区间 | Token 数 |
+|:--|--:|--:|:-:|--:|--:|:-:|--:|
+| GSM8K | 1,319 | TBD | TBD | TBD | TBD | TBD | TBD |
+| MATH-500 | 500 | TBD | TBD | TBD | TBD | TBD | TBD |
+| ARC-Challenge | 1,172 | TBD | TBD | TBD | TBD | TBD | TBD |
+| LogiQA | 651 | TBD | TBD | TBD | TBD | TBD | TBD |
+| **四套合计** | **3,642** | TBD | – | – | TBD | – | – |
+
+**思考带来的提升（全部题目）：** TBD 个百分点（95% 区间 TBD 到 TBD，p = TBD）。
+
+### 基线的运行环境
+
+| | 思考 | 直接回答 |
+|:--|:--|:--|
+| 日期（UTC） | TBD | TBD |
+| 平台和显卡 | TBD | TBD |
+| 模型权重 | TBD | TBD |
+| vLLM 版本 | TBD | TBD |
+| 评测耗时 | TBD | TBD |
+| 输出速度（token/s） | TBD | TBD |
+| 计费 GPU 小时 | TBD | TBD |
+| 费用（USD） | TBD | TBD |
+| 不加 `--allow-partial` 通过 `verify_run.py` | TBD | TBD |
+| 原始回答 | `results/baseline-gpu/` | `results/baseline-gpu-nothink/` |
+
+### GPU 小时：计划与实际
+
+| 阶段 | 显卡 | 计划 GPU 小时 | 实际 | 费用（USD） | 是否通过检查 | 证据 |
+|:--|:--|--:|--:|--:|:-:|:--|
+| 1. 基线 | 1 块 H100 | 不计入申请 | TBD | TBD | TBD | TBD |
+| 2. 采样和 SFT | 1 块 H200 | 21 | TBD | TBD | TBD | TBD |
+| 3. 异步 GRPO | 2 块 H200 | 42 | TBD | TBD | TBD | TBD |
+| 4. 比较 | 1 块 H200 | 15 | TBD | TBD | TBD | TBD |
+| 预留，25% | | 19 | TBD | TBD | – | TBD |
+| **阶段 2 至 4 加预留合计** | | **97** | TBD | TBD | | |
 
 ## 训练配方
 
