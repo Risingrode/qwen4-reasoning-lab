@@ -23,7 +23,7 @@ a working baseline evaluation with results".
 Hi Lium team,
 
 You declined my first request because the repository did not yet show a working baseline evaluation with results. It does now, and
-the baseline ran on a Lium GPU: https://github.com/cwRising/qwen4-reasoning-lab#results
+the baseline ran on a Lium GPU: https://github.com/Risingrode/qwen4-reasoning-lab#evaluation
 
 **The question.** Qwen4-35B-A3B can think before it answers, or answer directly. How much accuracy does thinking add, and can it be
 trained into the direct answers with rewards that a program can check? I compare two LoRA adapters, SFT on the model's own verified
@@ -55,7 +55,7 @@ test sets together can show a gain of about 1.3 points.
 | Final comparison: three models, 8 answers per problem | 1x H200 | 15 |
 | Reserve, 25% | | 19 |
 
-The derivation is in the repository: https://github.com/cwRising/qwen4-reasoning-lab/blob/main/docs/compute_budget.md
+The derivation is in the repository: https://github.com/Risingrode/qwen4-reasoning-lab/blob/master/docs/compute_budget.md
 
 **What you get.** Adapters with model cards on Hugging Face, every answer of every run, and a report that is published whatever it
 shows. "GPU compute for this work was provided by Lium (lium.io)" goes into the README, every model card and the report, plus a post
@@ -63,4 +63,4 @@ on X when the results are out.
 
 Best regards,
 [your name]
-[GitHub: cwRising, X: @your_handle]
+[GitHub: Risingrode, X: @your_handle]
