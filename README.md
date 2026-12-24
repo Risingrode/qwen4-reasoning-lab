@@ -15,7 +15,7 @@ English · [简体中文](README.zh-CN.md)
 </div>
 
 <!-- status:start -->
-> **Research preview (`v0.1`): honest disclosure.** **No fine-tuned weights exist yet.** What is published today is the untouched
+> **Research preview (`v0.1`): honest disclosure.** **No fine-tuned Qwen4 weights exist yet.** What is published today is the untouched
 > [`Qwen/Qwen4-35B-A3B`](https://huggingface.co/Qwen/Qwen4-35B-A3B) on 200 of 3,642 test problems, in both modes, on one A100-80GB (2026-12-24), a grader audit
 > (`44,986 / 44,986`) and a training-data audit (`206` of `23,468` rows removed). On those 200 problems, thinking is **not clearly
 > better** than answering directly (`+2.0` points, p = 0.454). See [Evaluation](#evaluation) and
@@ -81,6 +81,7 @@ pip install modal==1.7.1 && modal deploy scripts/modal_baseline.py && python scr
 | [A100 run, thinking](results/gpu-a100-limit50/RESULTS.md) and [direct](results/gpu-a100-limit50-nothink/RESULTS.md) | every answer with its score | Released |
 | [Evaluation dataset](https://huggingface.co/datasets/fuchang33/qwen4-reasoning-lab-evals) | the same answers, browsable on Hugging Face | Released |
 | [GRPO loop check](results/cpu-grpo/README.md) | Qwen3-0.6B on two-digit additions | Released |
+| [Addition adapter](https://huggingface.co/fuchang33/Qwen3-0.6B-GRPO-Addition-LoRA) | Qwen3-0.6B LoRA from one loop-check run, on Hugging Face | Released |
 | Baseline on all 3,642 problems | `results/baseline-gpu/` | See the status at the top |
 | SFT adapter | LoRA for Qwen4-35B-A3B, on [Hugging Face](https://huggingface.co/fuchang33/qwen4-reasoning-lab) | Planned (Gate 2) |
 | Async GRPO adapter | LoRA for Qwen4-35B-A3B, on [Hugging Face](https://huggingface.co/fuchang33/qwen4-reasoning-lab) | Planned (Gate 3) |
@@ -167,6 +168,8 @@ Real TRL training steps on a small, randomly initialized Qwen4, on a CPU, found 
 The full GRPO training loop has run on GitHub's free machines: TRL's async trainer, this repository's reward function, and a new adapter sent to the inference server after every update. The task is adding two numbers within 48 tokens. Across three runs, Qwen3-0.6B's accuracy **rose from 24–28% before training to 86–97% after 8 updates**. This shows the training code works; it does not show Qwen4's results.
 
 [All runs](results/cpu-grpo/README.md), including the earliest ones. Those stalled once the model had learned and there was nothing left to learn; training now ends automatically in that case.
+
+The adapter from one more run is [on Hugging Face](https://huggingface.co/fuchang33/Qwen3-0.6B-GRPO-Addition-LoRA). On 500 additions it was not trained on, it answers all of them right within 48 tokens, against 22.8% for the untouched Qwen3-0.6B, mostly by writing shorter answers.
 
 ## Evaluation
 
@@ -369,6 +372,7 @@ Built with TRL, PEFT, Transformers, vLLM and math-verify. The structure of this 
 
 - **Base model:** [`Qwen/Qwen4-35B-A3B`](https://huggingface.co/Qwen/Qwen4-35B-A3B), and [`Qwen/Qwen4-35B-A3B-FP8`](https://huggingface.co/Qwen/Qwen4-35B-A3B-FP8), which the A100 run served
 - **Model page:** [`fuchang33/qwen4-reasoning-lab`](https://huggingface.co/fuchang33/qwen4-reasoning-lab)
+- **Addition adapter:** [`fuchang33/Qwen3-0.6B-GRPO-Addition-LoRA`](https://huggingface.co/fuchang33/Qwen3-0.6B-GRPO-Addition-LoRA), Qwen3-0.6B trained by the GRPO loop check
 - **Evaluation dataset:** [`fuchang33/qwen4-reasoning-lab-evals`](https://huggingface.co/datasets/fuchang33/qwen4-reasoning-lab-evals)
 - **Documents:** [research plan](docs/research_plan.md), [statistics](docs/statistics.md), [budget](docs/compute_budget.md)
 
