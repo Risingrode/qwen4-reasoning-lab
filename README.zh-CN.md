@@ -79,7 +79,7 @@ pip install modal==1.7.1 && modal deploy scripts/modal_baseline.py && python scr
 | A100 运行：[思考](results/gpu-a100-limit50/RESULTS.md)、[直接回答](results/gpu-a100-limit50-nothink/RESULTS.md) | 每个回答及其得分 | 已公开 |
 | [评测数据集](https://huggingface.co/datasets/fuchang33/qwen4-reasoning-lab-evals) | 同样的回答，可在 Hugging Face 上浏览 | 已公开 |
 | [GRPO 循环检查](results/cpu-grpo/README.md) | Qwen3-0.6B 学两位数加法 | 已公开 |
-| [加法适配器](https://huggingface.co/fuchang33/Qwen3-0.6B-GRPO-Addition-LoRA) | 循环检查中一次运行得到的 Qwen3-0.6B LoRA，发布在 Hugging Face | 已公开 |
+| 加法适配器：[0.6B](https://huggingface.co/fuchang33/Qwen3-0.6B-GRPO-Addition-LoRA)、[1.7B](https://huggingface.co/fuchang33/Qwen3-1.7B-GRPO-Addition-LoRA)、[4B](https://huggingface.co/fuchang33/Qwen3-4B-GRPO-Addition-LoRA) | 循环检查在三个 Qwen3 尺寸上得到的 LoRA，发布在 Hugging Face | 已公开 |
 | 全部 3,642 题的基线 | `results/baseline-gpu/` | 见页首说明 |
 | SFT 适配器 | Qwen4-35B-A3B 的 LoRA，发布在 [Hugging Face](https://huggingface.co/fuchang33/qwen4-reasoning-lab) | 计划中（Gate 2） |
 | 异步 GRPO 适配器 | Qwen4-35B-A3B 的 LoRA，发布在 [Hugging Face](https://huggingface.co/fuchang33/qwen4-reasoning-lab) | 计划中（Gate 3） |
@@ -166,7 +166,7 @@ pip install modal==1.7.1 && modal deploy scripts/modal_baseline.py && python scr
 
 [所有运行](results/cpu-grpo/README.md)，包括最早几次：它们在模型学会、没有东西可学之后卡住了，现在遇到这种情况训练会自动结束。
 
-另一次运行得到的适配器已[发布在 Hugging Face](https://huggingface.co/fuchang33/Qwen3-0.6B-GRPO-Addition-LoRA)。在 500 道没训练过的加法题上，它在 48 个 token 内全部答对，未经训练的 Qwen3-0.6B 只答对 22.8%，差别主要来自它把答案写短了。
+另一次运行得到的适配器已[发布在 Hugging Face](https://huggingface.co/fuchang33/Qwen3-0.6B-GRPO-Addition-LoRA)。在 500 道没训练过的加法题上，它在 48 个 token 内全部答对，未经训练的 Qwen3-0.6B 只答对 22.8%，差别主要来自它把答案写短了。之后又用同一套方法训练了更大的 Qwen3 模型。大模型解释得更多，所以长度上限也更长：[Qwen3-1.7B](https://huggingface.co/fuchang33/Qwen3-1.7B-GRPO-Addition-LoRA) 在 96 个 token 内的正确率从 37.2% 升到 85.6%，[Qwen3-4B](https://huggingface.co/fuchang33/Qwen3-4B-GRPO-Addition-LoRA) 在 160 个 token 内从 33.6% 升到 98.4%。
 
 ## 评测
 
@@ -363,7 +363,7 @@ A100 上的运行在 [Thunder Compute](https://www.thundercompute.com) 完成。
 
 - **基座模型：** [`Qwen/Qwen4-35B-A3B`](https://huggingface.co/Qwen/Qwen4-35B-A3B)，以及 A100 运行所用的 [`Qwen/Qwen4-35B-A3B-FP8`](https://huggingface.co/Qwen/Qwen4-35B-A3B-FP8)
 - **模型页：** [`fuchang33/qwen4-reasoning-lab`](https://huggingface.co/fuchang33/qwen4-reasoning-lab)
-- **加法适配器：** [`fuchang33/Qwen3-0.6B-GRPO-Addition-LoRA`](https://huggingface.co/fuchang33/Qwen3-0.6B-GRPO-Addition-LoRA)，GRPO 循环检查训练出的 Qwen3-0.6B
+- **加法适配器：** [`Qwen3-0.6B`](https://huggingface.co/fuchang33/Qwen3-0.6B-GRPO-Addition-LoRA)、[`Qwen3-1.7B`](https://huggingface.co/fuchang33/Qwen3-1.7B-GRPO-Addition-LoRA)、[`Qwen3-4B`](https://huggingface.co/fuchang33/Qwen3-4B-GRPO-Addition-LoRA)，均由 GRPO 循环检查训练
 - **评测数据集：** [`fuchang33/qwen4-reasoning-lab-evals`](https://huggingface.co/datasets/fuchang33/qwen4-reasoning-lab-evals)
 - **文档（英文）：** [研究计划](docs/research_plan.md)、[统计方法](docs/statistics.md)、[预算](docs/compute_budget.md)
 
