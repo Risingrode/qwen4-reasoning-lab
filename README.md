@@ -8,7 +8,7 @@
 [![license](https://img.shields.io/badge/license-Apache--2.0-0969da)](LICENSE)
 [![Hugging Face](https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-model%20%26%20evals-ffcc4d)](https://huggingface.co/collections/fuchang33/qwen4-reasoning-lab-6b2ce522b6c4721f06d46955)
 
-**[Quickstart](#quickstart)** &nbsp;·&nbsp; **[Artifacts](#artifacts-and-status)** &nbsp;·&nbsp; **[Design](#experimental-design)** &nbsp;·&nbsp; **[Audits](#pre-training-audits)** &nbsp;·&nbsp; **[Evaluation](#evaluation)** &nbsp;·&nbsp; **[Recipe](#training-recipe)** &nbsp;·&nbsp; **[Budget](#plan--budget)** &nbsp;·&nbsp; **[Limitations](#limitations--known-issues)**
+**[Quickstart](#quickstart)** &nbsp;·&nbsp; **[Artifacts](#artifacts-and-status)** &nbsp;·&nbsp; **[Design](#experimental-design)** &nbsp;·&nbsp; **[Audits](#pre-training-audits)** &nbsp;·&nbsp; **[Evaluation](#evaluation)** &nbsp;·&nbsp; **[Compute log](#compute-log)** &nbsp;·&nbsp; **[Recipe](#training-recipe)** &nbsp;·&nbsp; **[Budget](#plan--budget)** &nbsp;·&nbsp; **[Limitations](#limitations--known-issues)**
 
 English · [简体中文](README.zh-CN.md)
 
@@ -240,6 +240,55 @@ This pipeline first ran on a real model using the 2-bit compressed version on CP
 > **Read this table with care.** The model, the settings and the raw logs of this comparison are not in the repository yet, so it cannot
 > be recomputed like the results above. Cards with less than 60 GB cannot hold the FP8 checkpoint of Qwen4-35B-A3B (60.2 GB), so the
 > table does not show that model on every card.
+
+## Compute log
+
+<!-- HOW TO FILL THIS IN: replace each TBD with a measured number, never an estimate. Leave TBD where nothing was measured.
+     Accuracy, 95% CI, tokens: RESULTS.md in results/baseline-gpu/ and results/baseline-gpu-nothink/.
+     Overall gain, its interval and p: results/baseline-gpu/THINKING_GAIN.md.
+     GPU, vLLM, wall time, speed: environment.json (gpus, packages.vllm, eval_wall_seconds, completion_tokens_per_second).
+     GPU-hours and cost: the provider's bill, including setup and model download.
+     Keep README.md and README.zh-CN.md the same. -->
+
+Filled in by hand after each GPU run. `TBD` means **not measured yet**.
+
+### Full baseline: all 3,642 problems
+
+| Benchmark | Problems | Thinking | 95% CI | Tokens | Direct | 95% CI | Tokens |
+|:--|--:|--:|:-:|--:|--:|:-:|--:|
+| GSM8K | 1,319 | TBD | TBD | TBD | TBD | TBD | TBD |
+| MATH-500 | 500 | TBD | TBD | TBD | TBD | TBD | TBD |
+| ARC-Challenge | 1,172 | TBD | TBD | TBD | TBD | TBD | TBD |
+| LogiQA | 651 | TBD | TBD | TBD | TBD | TBD | TBD |
+| **All four** | **3,642** | TBD | – | – | TBD | – | – |
+
+**Gain from thinking, all problems:** TBD points (95% CI TBD to TBD, p = TBD).
+
+### How the baseline was run
+
+| | Thinking | Direct |
+|:--|:--|:--|
+| Date (UTC) | TBD | TBD |
+| Provider and GPU | TBD | TBD |
+| Checkpoint | TBD | TBD |
+| vLLM version | TBD | TBD |
+| Evaluation wall time | TBD | TBD |
+| Output speed (tokens/s) | TBD | TBD |
+| Billed GPU-hours | TBD | TBD |
+| Cost (USD) | TBD | TBD |
+| Passed `verify_run.py` without `--allow-partial` | TBD | TBD |
+| Raw answers | `results/baseline-gpu/` | `results/baseline-gpu-nothink/` |
+
+### GPU-hours: planned and used
+
+| Stage | GPU | Planned GPU-hours | Used | Cost (USD) | Passed its check? | Evidence |
+|:--|:--|--:|--:|--:|:-:|:--|
+| 1. Baseline | 1x H100 | not in the request | TBD | TBD | TBD | TBD |
+| 2. Sampling and SFT | 1x H200 | 21 | TBD | TBD | TBD | TBD |
+| 3. Async GRPO | 2x H200 | 42 | TBD | TBD | TBD | TBD |
+| 4. Comparison | 1x H200 | 15 | TBD | TBD | TBD | TBD |
+| Reserve, 25% | | 19 | TBD | TBD | – | TBD |
+| **Total, stages 2 to 4 and reserve** | | **97** | TBD | TBD | | |
 
 ## Training recipe
 
