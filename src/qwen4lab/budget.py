@@ -9,10 +9,18 @@ from numbers import Real
 
 # --- inputs ----------------------------------------------------------------------------------------------------------
 # Mean tokens per answer on a GPU (results/baseline-gpu and -nothink: all 3,642 problems in both modes, on one A10).
+# Only the four official sets were measured; every other set is estimated from its closest sibling (FAMILY below).
 MEASURED_TOKENS = {"thinking": {"gsm8k": 328, "math500": 1029, "arc_challenge": 268, "logiqa": 1173},
                    "off": {"gsm8k": 272, "math500": 628, "arc_challenge": 176, "logiqa": 1040}}
+FAMILY = {"gsm8k": "gsm8k", "math500": "math500", "arc_challenge": "arc_challenge", "logiqa": "logiqa",
+          "gsm8k_train": "gsm8k", "math_train": "math500", "math_rest": "math500",
+          "svamp": "gsm8k", "mawps": "gsm8k", "aqua": "arc_challenge", "metalmath": "gsm8k"}
 SAFETY = 2.0                   # harder problems, and the full-precision model, may write more
-TEST = {"gsm8k": 1319, "math500": 500, "arc_challenge": 1172, "logiqa": 651}
+# The 100,000-problem suite (data/processed/manifest_eval_100k.json): the four official test sets, deduplicated,
+# plus the seven decontaminated pools of scripts/build_eval_100k.py.
+TEST = {"gsm8k": 1319, "math500": 500, "arc_challenge": 1170, "logiqa": 650,
+        "gsm8k_train": 7469, "math_train": 7316, "math_rest": 500, "svamp": 1000,
+        "mawps": 2647, "aqua": 508, "metalmath": 76921}
 TRAIN = {"gsm8k": 3000, "math500": 4500, "arc_challenge": 1100, "logiqa": 1400}   # configs/data.yaml, validation included
 TOKENS_PER_SECOND = 2660       # one H200, BF16, 64 requests at once: Hugging Face's Qwen4 post
 LORA_SLOWDOWN = 1.39           # serving an adapter: TRL's documentation
@@ -23,7 +31,7 @@ RESERVE = 0.25                 # reruns and stopped spot pods
 
 
 def tokens(problems: dict[str, int], mode: str, samples: int = 1) -> float:
-    return SAFETY * samples * sum(n * MEASURED_TOKENS[mode][name] for name, n in problems.items())
+    return SAFETY * samples * sum(n * MEASURED_TOKENS[mode][FAMILY.get(name, name)] for name, n in problems.items())
 
 
 def _plan() -> list[tuple[str, int, float, str]]:
@@ -31,6 +39,8 @@ def _plan() -> list[tuple[str, int, float, str]]:
     adapter_speed = 3600 * TOKENS_PER_SECOND / LORA_SLOWDOWN
     val = {name: n / 10 for name, n in TRAIN.items()}
     return [
+        ("Baseline on H200", 1, (tokens(TEST, "thinking") + tokens(TEST, "off")) / (3600 * TOKENS_PER_SECOND),
+         "100,000 problems in both modes, before any training"),
         ("Sampling for SFT and GRPO", 1, (tokens(TRAIN, "thinking", 4) + tokens(TRAIN, "off", 4)) / (3600 * TOKENS_PER_SECOND),
          "10,000 problems, 4 answers each, both modes"),
         ("SFT", 1, 3 * 3000 * tokens(TRAIN, "thinking") / sum(TRAIN.values()) / TOKENS_PER_UPDATE * SECONDS_PER_UPDATE / 3600,
@@ -39,8 +49,8 @@ def _plan() -> list[tuple[str, int, float, str]]:
          "20 trial updates, the main run of 300, one repeat"),
         ("Checkpoint choice", 1, 20 * tokens(val, "thinking") / adapter_speed,
          "20 checkpoints on 1,000 validation problems"),
-        ("Final comparison", 1, 3 * (tokens(TEST, "thinking", 8) + tokens(TEST, "off")) / adapter_speed,
-         "3 models, 3,642 problems, 8 answers in the trained mode, 1 in the other"),
+        ("Final comparison", 1, 3 * (tokens(TEST, "thinking") + tokens(TEST, "off")) / adapter_speed,
+         "3 models, 100,000 problems, one answer in the trained mode, one in the other"),
         ("Starting pods", 1, 7 * SETUP_HOURS, "3 single-GPU and 2 two-GPU pods"),
     ]
 
@@ -96,9 +106,11 @@ def max_gpu_hours(grant: float, price: float) -> float:
 def gate_hours() -> dict[str, int]:
     """Whole GPU-hours per gate, as the README and the grant request show them; they add up to the rounded total.
 
-    Pods and checkpoint choices count for the gate that needs them (8 of 20 checkpoints are SFT's)."""
+    Pods and checkpoint choices count for the gate that needs them (8 of 20 checkpoints are SFT's). Gate 0-1 is
+    the baseline measured on H200 before any training."""
     h = {stage: gpus * hours for stage, gpus, hours, _ in _plan()}
-    exact = {"2": h["Sampling for SFT and GRPO"] + h["SFT"] + 0.4 * h["Checkpoint choice"] + 2 * SETUP_HOURS,
+    exact = {"0-1": h["Baseline on H200"],
+             "2": h["Sampling for SFT and GRPO"] + h["SFT"] + 0.4 * h["Checkpoint choice"] + 2 * SETUP_HOURS,
              "3": h["GRPO"] + 0.6 * h["Checkpoint choice"] + 4 * SETUP_HOURS,
              "4": h["Final comparison"] + SETUP_HOURS,
              "reserve": gpu_hours() - gpu_hours(reserve=0)}

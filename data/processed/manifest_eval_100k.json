@@ -1,0 +1,119 @@
+{
+  "eval_suite": "100k",
+  "built_by": "scripts/build_eval_100k.py",
+  "total_problems": 100000,
+  "seed": 3407,
+  "ngram": 13,
+  "official_test_sets": {
+    "gsm8k": 1319,
+    "math500": 500,
+    "arc_challenge": 1170,
+    "logiqa": 650
+  },
+  "official_dedup": {
+    "gsm8k": 0,
+    "math500": 0,
+    "arc_challenge": 0,
+    "logiqa": 0
+  },
+  "sources": {
+    "gsm8k_train": {
+      "path": "openai/gsm8k",
+      "name": "main",
+      "splits": [
+        "train"
+      ],
+      "revision": "740312add88f781978c0658806c59bc2815b9866"
+    },
+    "math_train": {
+      "path": "SevenAIGmbH/MATH-lighteval",
+      "name": "default",
+      "splits": [
+        "train"
+      ],
+      "revision": "0530c78699ea5e8eb5530600900e1f328b48acad"
+    },
+    "math_rest": {
+      "path": "SevenAIGmbH/MATH-lighteval",
+      "name": "default",
+      "splits": [
+        "test"
+      ],
+      "revision": "0530c78699ea5e8eb5530600900e1f328b48acad"
+    },
+    "svamp": {
+      "path": "ChilleD/SVAMP",
+      "splits": [
+        "train",
+        "test"
+      ],
+      "revision": "5e0bf1e5e7c0e9c4bc39180d224f41f3f801b7ef"
+    },
+    "mawps": {
+      "path": "MU-NLPC/Calc-mawps",
+      "splits": [
+        "train",
+        "validation",
+        "test"
+      ],
+      "revision": "38c10053efeafd20ab6ff4e08c3ec17de26c19b7"
+    },
+    "aqua": {
+      "path": "deepmind/aqua_rat",
+      "splits": [
+        "test",
+        "validation"
+      ],
+      "revision": "33301c6a050c96af81f63cad5562cb5363e88971"
+    },
+    "metalmath": {
+      "path": "meta-math/MetaMathQA",
+      "file": "MetaMathQA-395K.json",
+      "revision": "aa4f34d3d2d3231299b5b03d9b3e5a20da45aa18"
+    }
+  },
+  "n": {
+    "gsm8k": 1319,
+    "math500": 500,
+    "arc_challenge": 1170,
+    "logiqa": 650,
+    "gsm8k_train": 7469,
+    "math_train": 7316,
+    "svamp": 1000,
+    "mawps": 2647,
+    "aqua": 508,
+    "math_rest": 500,
+    "metalmath": 76921
+  },
+  "skipped": {
+    "gsm8k_train": 0,
+    "math_train": 4,
+    "svamp": 0,
+    "mawps": 0,
+    "aqua": 0,
+    "math_rest": 0,
+    "metalmath": 924
+  },
+  "decontaminated": {
+    "gsm8k_train": 4,
+    "math_train": 172,
+    "svamp": 0,
+    "mawps": 0,
+    "aqua": 0,
+    "math_rest": 588,
+    "metalmath": 375
+  },
+  "sha256": {
+    "eval_gsm8k.jsonl": "26011d53359b40738d07d8661ca6c85dde7c0dc86714eadf856243d4931b16c8",
+    "eval_math500.jsonl": "3163432991f33b0459f1a1a6e5339e7595cc80efafa1ee54a35efb820315b8da",
+    "eval_arc_challenge.jsonl": "2c7b317306dd7fc367ebed45de098b5034f465dd52e5ca31f4b884c3fd451268",
+    "eval_logiqa.jsonl": "ffb957c343d820fce85ba2f526860ba54cfe55a31e33e65c9ed59552b3cea575",
+    "eval_gsm8k_train.jsonl": "5b674381137b671b2bf57d46b858a6ed5c62af864c2f0b8118903b94df4b52dc",
+    "eval_math_train.jsonl": "903e2e2914889e433e224fd24118143cd14aa125edcf5da83b1ed5cc3e0e50be",
+    "eval_svamp.jsonl": "e16dccd663cccdf00a3d7b8dd7213c28a5eed9bd4eca6c615b8c700da61b7c77",
+    "eval_mawps.jsonl": "3fc31fe91347effc31c4becda360c845ab3953f705d7cd5887a897320fbdf5db",
+    "eval_aqua.jsonl": "541bda11fecde6126e84e6e8fb6f3dfb6cfe9024783185a39f22dcd30a37e6fe",
+    "eval_math_rest.jsonl": "bb6c17b198bc7ecf2f1ebc34b6c82df7d7f336616d1924d3222d06e2f1d3446d",
+    "eval_metalmath.jsonl": "94ba29607115ae31fff029c9809850b2d75b6038ffb4a839fced6a68cb31c7b9"
+  }
+}

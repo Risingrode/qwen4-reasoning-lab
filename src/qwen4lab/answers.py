@@ -115,3 +115,30 @@ def extract_choice(final_text: str) -> Optional[str]:
 def extract_gsm8k_gold(answer_field: str) -> str:
     """GSM8K stores the gold after '####', possibly with thousands separators."""
     return answer_field.split("####")[-1].strip().replace(",", "")
+
+
+_ANSWER_TAIL = re.compile(r"(?:[Aa]nswer\s+(?:is|:)\s*:?\s*)([^\n]+)")
+
+
+def extract_metalmath_gold(response: str) -> Optional[str]:
+    """Gold answer of a MetaMathQA solution text.
+
+    MetaMathQA stores a long solved example whose last line carries the answer, written either as
+    \\boxed{...} or as "The answer is: X". Prefer the box; otherwise take the LAST "answer is" line,
+    which is the final one. Kept only when it is machine-checkable: at least one digit (a lone
+    choice letter cannot be verified without options) and at most 80 characters.
+    """
+    boxed = last_boxed(response)
+    if boxed is not None:
+        gold = boxed
+    else:
+        hits = _ANSWER_TAIL.findall(response)
+        if not hits:
+            return None
+        gold = hits[-1]
+    gold = gold.strip().strip("$").strip()
+    while len(gold) > 1 and gold.endswith("."):
+        gold = gold[:-1]
+    if not gold or len(gold) > 80 or not any(c.isdigit() for c in gold):
+        return None
+    return gold

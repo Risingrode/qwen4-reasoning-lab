@@ -5,8 +5,11 @@
 # both with the publish gate. The difference between the two is the room a cheaper mode has to improve
 # (docs/research_plan.md). Each directory holds summary.json, samples_*.jsonl, environment.json and RESULTS.md.
 #
-#   bash scripts/gpu_baseline.sh              # all 3,642 problems
+#   bash scripts/gpu_baseline.sh              # all 3,642 problems (the four official test sets)
 #   LIMIT=50 bash scripts/gpu_baseline.sh     # first 50 problems of each benchmark
+#   SETS="gsm8k math500 arc_challenge logiqa gsm8k_train ..." bash scripts/gpu_baseline.sh
+#                                              # any set list; with the 100k suite the missing eval files are
+#                                              # downloaded from fuchang33/qwen4-reasoning-lab-evals
 #
 # vLLM: the newest release (0.35.0) cannot load this model - its architecture, Qwen4MoeForConditionalGeneration, is
 # only registered in later builds. Run this inside the official image vllm/vllm-openai:qwen4, as the workflow
@@ -19,9 +22,10 @@
 # Several GPUs: TP=2 serves one model on GPUs 0 and 1 (tensor parallel), e.g. two 48 GB L40S. PLATFORM (free text, such as
 # "Modal, gpu=H200") is written into environment.json.
 #
-# Overrides: MODEL, LIMIT, OUT, OUT_NOTHINK, CONCURRENCY, MAX_TOKENS, MAX_MODEL_LEN, PORT, VENV, REASONING_PARSER, TP,
-#   KV_FLAGS (unset: vLLM's default KV cache, then FP8 KV if the server fails to start), MIN_CUDA (nightly install
-#   only), SKIP_INSTALL=1 (use the current Python environment), DATA_DIR, LOGS, HEALTH_TIMEOUT.
+# Overrides: MODEL, LIMIT, OUT, OUT_NOTHINK, SETS, CONCURRENCY, MAX_TOKENS, MAX_MODEL_LEN, PORT, VENV,
+#   REASONING_PARSER, TP, KV_FLAGS (unset: vLLM's default KV cache, then FP8 KV if the server fails to start),
+#   MIN_CUDA (nightly install only), SKIP_INSTALL=1 (use the current Python environment), DATA_DIR, LOGS,
+#   HEALTH_TIMEOUT.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 OUT="${OUT:-results/baseline-gpu}"
@@ -32,6 +36,7 @@ LOGS="${LOGS:-logs}"
 LIMIT="${LIMIT:-0}"
 PORT="${PORT:-8000}"
 CONCURRENCY="${CONCURRENCY:-64}"
+SETS="${SETS:-}"                               # set names to evaluate; default: the four official test sets
 MAX_MODEL_LEN="${MAX_MODEL_LEN:-32768}"
 MAX_TOKENS="${MAX_TOKENS:-16384}"
 MIN_CUDA="${MIN_CUDA:-13.0}"
@@ -106,11 +111,21 @@ if [[ "${SKIP_INSTALL:-0}" != 1 ]]; then
 fi
 
 # ---------------------------------------------------------------- data
-log "Official test sets"
-if [[ -f "$DATA_DIR/manifest_eval.json" ]] && compgen -G "$DATA_DIR/eval_*.jsonl" > /dev/null; then
+log "Evaluation data"
+if [[ -f "$DATA_DIR/manifest_eval_100k.json" ]]; then
+  echo "using the 100,000-problem suite already in $DATA_DIR"
+elif [[ -f "$DATA_DIR/manifest_eval.json" ]] && compgen -G "$DATA_DIR/eval_*.jsonl" > /dev/null; then
   echo "using the test sets already in $DATA_DIR"
 else
-  python3 scripts/fetch_eval_sets.py --out "$DATA_DIR"
+  if [[ -n "$SETS" ]]; then                    # the 100k suite as published on Hugging Face (data/README.md)
+    python3 - <<'SNAP'
+from huggingface_hub import snapshot_download
+snapshot_download("fuchang33/qwen4-reasoning-lab-evals", repo_type="dataset", local_dir="$DATA_DIR",
+                  allow_patterns=["eval_*.jsonl", "manifest*.json"])
+SNAP
+  else
+    python3 scripts/fetch_eval_sets.py --out "$DATA_DIR"
+  fi
 fi
 
 # ---------------------------------------------------------------- model, parser
@@ -176,8 +191,11 @@ done
 SERVE_CMD=$(head -n1 "$LOGS/vllm.log")
 echo "serving: $SERVE_CMD"
 
+SETS_LIST=()
+if [[ -n "$SETS" ]]; then read -ra SETS_LIST <<< "$SETS"; fi
 EVAL=(python3 scripts/evaluate.py --base-url "http://127.0.0.1:$PORT/v1" --model "$MODEL" --data-dir "$DATA_DIR"
-      --max-tokens "$MAX_TOKENS" --concurrency "$CONCURRENCY")
+      --max-tokens "$MAX_TOKENS" --concurrency "$CONCURRENCY"
+      ${SETS_LIST[@]+"--sets" "${SETS_LIST[@]}"})
 
 # ---------------------------------------------------------------- smoke test
 smoke() {  # $1: reasoning effort, $2: output directory
@@ -261,6 +279,7 @@ run_mode() {  # $1: reasoning effort, $2: output directory, $3: name for the tit
   python3 scripts/results_table.py "$2" --title "Qwen4-35B-A3B base model on GPU, $3 (Gate 1)" --out "$2/RESULTS.md"
   no_errors "$2" || die "request errors remain after retries; results in $2 are not publishable yet"
   python3 scripts/verify_run.py "$2" --data-dir "$DATA_DIR" ${gate[@]+"${gate[@]}"} \
+    ${SETS_LIST[@]+"--sets" "${SETS_LIST[@]}"} \
     || die "$2 does not recompute from its own logs; see the reasons above"
 }
 if (( LIMIT > 0 )); then what="first $LIMIT problems per benchmark"; else what="all problems"; fi
@@ -270,5 +289,6 @@ log "Baseline, direct: $what"
 run_mode off "$OUT_NOTHINK" direct
 python3 scripts/plot_figures.py budget "$OUT" --nothink "$OUT_NOTHINK" || echo "(figure skipped)"
 log "What thinking buys (base = direct, tuned = thinking)"
-python3 scripts/compare_results.py --base "$OUT_NOTHINK" --tuned "$OUT" --out "$OUT/THINKING_GAIN.md"
+python3 scripts/compare_results.py --base "$OUT_NOTHINK" --tuned "$OUT" --out "$OUT/THINKING_GAIN.md" \
+  ${SETS_LIST[@]+"--sets" "${SETS_LIST[@]}"}
 log "Done: $OUT/RESULTS.md, $OUT_NOTHINK/RESULTS.md"

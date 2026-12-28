@@ -16,7 +16,7 @@
 
 <!-- status:start -->
 > [!NOTE]
-> **状态。** 未经训练的原版模型已在一块 NVIDIA A10 上完成四套测试集全部 3,642 题的评分，思考和直接回答各一遍（2026-12-28）。Qwen4 还没有经过训练。
+> **状态。** 未经训练的原版模型已在一块 NVIDIA A10 上完成四套测试集全部 3,642 题的评分，思考和直接回答各一遍（2026-12-28）。测量套件是十一套共 100,000 题的评测套件，训练开始前在一块 H200 上两种模式各测一遍。Qwen4 还没有经过训练。
 <!-- status:end -->
 
 [Qwen4-35B-A3B](https://huggingface.co/Qwen/Qwen4-35B-A3B) 可以先思考再回答，也可以直接回答。
@@ -27,9 +27,9 @@
 
 微调结果很容易出错：测试题混进训练数据、判分程序判错，或者所谓的提升只是随机波动。这三点在这里都先测量清楚。
 
-| 3,642 | 44,986 | 206 | 1.3 个百分点 |
+| 100,000 | 44,986 | 206 | 1.3 个百分点 |
 |:-:|:-:|:-:|:-:|
-| <sub>四套官方测试集的题目</sub> | <sub>已知正确判定的答案，全部判对</sub> | <sub>与测试集重复、已删除的训练数据</sub> | <sub>四套测试集合起来能检测到的最小提升</sub>[^flips] |
+| <sub>十一套评测套件覆盖的题目</sub> | <sub>已知正确判定的答案，全部判对</sub> | <sub>与测试集重复、已删除的训练数据</sub> | <sub>四套测试集合起来能检测到的最小提升</sub>[^flips] |
 
 ## 快速开始
 
@@ -79,6 +79,7 @@ pip install modal==1.7.1 && modal deploy scripts/modal_baseline.py && python scr
 | [GRPO 循环检查](results/cpu-grpo/README.md) | Qwen3-0.6B 学两位数加法 | 已公开 |
 | 加法适配器：[0.6B](https://huggingface.co/fuchang33/Qwen3-0.6B-GRPO-Addition-LoRA)、[1.7B](https://huggingface.co/fuchang33/Qwen3-1.7B-GRPO-Addition-LoRA)、[4B](https://huggingface.co/fuchang33/Qwen3-4B-GRPO-Addition-LoRA) | 循环检查在三个 Qwen3 尺寸上得到的 LoRA，发布在 Hugging Face | 已公开 |
 | [基线，思考](results/baseline-gpu/RESULTS.md) 与 [直答](results/baseline-gpu-nothink/RESULTS.md) | 全部 3,642 题，每条回答附带得分 | 已发布 |
+| [100,000 题评测套件](data/processed/manifest_eval_100k.json) | 十一套，已去污染，由 `scripts/build_eval_100k.py` 构建 | 已发布 |
 | SFT 适配器 | Qwen4-35B-A3B 的 LoRA，发布在 [Hugging Face](https://huggingface.co/fuchang33/qwen4-reasoning-lab) | 计划中（Gate 2） |
 | 异步 GRPO 适配器 | Qwen4-35B-A3B 的 LoRA，发布在 [Hugging Face](https://huggingface.co/fuchang33/qwen4-reasoning-lab) | 计划中（Gate 3） |
 
@@ -169,6 +170,26 @@ pip install modal==1.7.1 && modal deploy scripts/modal_baseline.py && python scr
 ## 评测
 
 所有回答也可以在 Hugging Face 上逐题浏览：[qwen4-reasoning-lab-evals](https://huggingface.co/datasets/fuchang33/qwen4-reasoning-lab-evals)。
+
+### 100,000 题套件
+
+训练期间的测量跑在 100,000 道题上，而不只是四套官方测试集：1.3 个百分点的分辨率回答"思考值多少"已经够用，但训练后的模型预期提升更小。十一套，每个来源钉住 revision，每个池子都对官方测试集（题目哈希精确匹配加 13 词重叠）和套件其余部分去污染。`python3 scripts/build_eval_100k.py` 可以重建；[`manifest_eval_100k.json`](data/processed/manifest_eval_100k.json) 记录每个文件的数量和 sha256，每个池子的审计在 [`results/data-audit-100k/`](results/data-audit-100k/summary.json)。
+
+| 集合 | 题数 | 来源 |
+|:--|--:|:--|
+| gsm8k | 1,319 | 官方 GSM8K 测试集 |
+| math500 | 500 | 官方 MATH-500 测试集 |
+| arc_challenge | 1,170 | 官方 ARC-Challenge 测试集，去掉 2 道重复题 |
+| logiqa | 650 | 官方 LogiQA 测试集，去掉 1 道重复题 |
+| gsm8k_train | 7,469 | GSM8K 训练集，去污染后 |
+| math_train | 7,316 | MATH-lighteval 训练集，去污染后 |
+| math_rest | 500 | MATH-lighteval 测试集中 MATH-500 未覆盖的部分 |
+| svamp | 1,000 | SVAMP 训练 + 测试 |
+| mawps | 2,647 | Calc-mawps 训练 + 验证 + 测试 |
+| aqua | 508 | AQuA-RAT 测试 + 验证 |
+| metalmath | 76,921 | MetaMathQA，按 type 分层抽样，恰好补足到 100,000 |
+
+`gpu_baseline.sh` 在一块 H200 上两种模式测整个套件（下面预算的阶段 0-1）；`scripts/evaluate.py --sets` 和 `scripts/verify_run.py --sets` 接受任意子集。
 
 <!-- results:start -->
 ### 全部 3,642 题的基线
@@ -267,12 +288,13 @@ pip install modal==1.7.1 && modal deploy scripts/modal_baseline.py && python scr
 
 | 阶段 | 显卡 | 计划 GPU 小时 | 实际 | 费用（USD） | 是否通过检查 | 证据 |
 |:--|:--|--:|--:|--:|:-:|:--|
+| 0-1. H200 基线 | 1 块 H200 | 15 | TBD | TBD | TBD | 100,000 题套件，两种模式 |
 | 1. 基线 | 1 块 H100 | 不计入申请 | 4.7（A10） | 自有硬件 | 是 | `results/baseline-gpu/` |
 | 2. 采样和 SFT | 1 块 H200 | 22 | TBD | TBD | TBD | TBD |
 | 3. 异步 GRPO | 2 块 H200 | 43 | TBD | TBD | TBD | TBD |
-| 4. 比较 | 1 块 H200 | 16 | TBD | TBD | TBD | TBD |
-| 预留，25% | | 20 | TBD | TBD | – | TBD |
-| **阶段 2 至 4 加预留合计** | | **101** | TBD | TBD | | |
+| 4. 比较 | 1 块 H200 | 61 | TBD | TBD | TBD | TBD |
+| 预留，25% | | 35 | TBD | TBD | – | TBD |
+| **阶段 0-1 至 4 加预留合计** | | **176** | TBD | TBD | | |
 
 ## 训练配方
 
@@ -308,24 +330,24 @@ python scripts/compare_results.py --base results/base --tuned results/grpo
 
 ## 计划与预算
 
-基线之后，约需 **101 个 H200 GPU 小时**（按 Lium 的价格约 \$376 到 \$581）。任何一个阶段没通过检查，就停止花费。
+约需 **176 个 H200 GPU 小时**（按 Lium 的价格约 \$655 到 \$1,011）。任何一个阶段没通过检查，就停止花费。
 
-**申请算力的前提：** 阶段 1 的基线必须完整通过，即 3,642 题两种模式全部评完，且每个数字都从原始回答重新计算。目前的进度见页首说明。满足这个前提之后，才按下表申请算力。
+**申请算力的前提：** 阶段 0-1 必须完整通过，即 100,000 题套件在一块 H200 上两种模式全部评完，且每个数字都从原始回答重新计算。官方 3,642 题的 A10 运行已经是流水线可用的 Gate 0 证据。满足这个前提之后，才按下表申请算力。
 
 <p>
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/figures/budget-dark.svg">
-  <img src="assets/figures/budget-light.svg" width="100%" alt="H200 GPU 小时分配，合计 101 小时：采样和 SFT 22 小时，异步 GRPO 43 小时，比较 16 小时，预留 20 小时。">
+  <img src="assets/figures/budget-light.svg" width="100%" alt="H200 GPU 小时分配，合计 176 小时：基线 15 小时，采样和 SFT 22 小时，异步 GRPO 43 小时，比较 61 小时，预留 35 小时。">
 </picture>
 </p>
 
 | 阶段 | 通过条件 | H200 小时 |
 |:--|:--|--:|
-| **1. 基线** | 3,642 道题两种模式全部评完，每个数字都从原始回答重新算过 | 不计入：一块 H100，最多 \$10 |
+| **0-1. 基线** | 100,000 道题两种模式全部评完，每个数字都从原始回答重新算过 | 15 |
 | **2. 采样和 SFT** | 选出的检查点在验证集上不比原版模型差 | 22 |
 | **3. 异步 GRPO** | 奖励上升，验证集上同样成立 | 43 |
-| **4. 比较** | 三个模型，每题 8 个回答；公开报告、适配器和所有回答 | 16 |
-| 预留，25% | | 20 |
+| **4. 比较** | 三个模型，100,000 题套件每题 1 个回答；公开报告、适配器和所有回答 | 61 |
+| 预留，25% | | 35 |
 
 [时长是怎么算出来的](docs/compute_budget.md)
 

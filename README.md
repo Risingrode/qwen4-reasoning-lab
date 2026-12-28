@@ -16,7 +16,7 @@ English · [简体中文](README.zh-CN.md)
 
 <!-- status:start -->
 > [!NOTE]
-> **Status.** The untouched model is scored on all 3,642 problems, thinking and direct, on one NVIDIA A10 (2026-12-28). Qwen4 has not been trained yet.
+> **Status.** The untouched model is scored on all 3,642 problems, thinking and direct, on one NVIDIA A10 (2026-12-28). The measurement suite is the 100,000-problem evaluation suite of eleven sets, measured on one H200 before any training begins. Qwen4 has not been trained yet.
 <!-- status:end -->
 
 [Qwen4-35B-A3B](https://huggingface.co/Qwen/Qwen4-35B-A3B) can think before it answers, or answer directly.
@@ -27,9 +27,9 @@ This project measures the gap between the two modes on four official benchmarks,
 
 Fine-tuning results are easy to get wrong: test questions leak into training data, the grader marks correct answers wrong, or the claimed gain is just noise. All three are measured here first.
 
-| 3,642 | 44,986 | 206 | 1.3 pp |
+| 100,000 | 44,986 | 206 | 1.3 pp |
 |:-:|:-:|:-:|:-:|
-| <sub>test problems across four official benchmarks</sub> | <sub>answers with known correct verdicts, all graded correctly</sub> | <sub>training rows removed for overlapping with test sets</sub> | <sub>smallest gain the four test sets together can detect</sub>[^flips] |
+| <sub>evaluation-suite problems across eleven sets</sub> | <sub>answers with known correct verdicts, all graded correctly</sub> | <sub>training rows removed for overlapping with test sets</sub> | <sub>smallest gain the four test sets together can detect</sub>[^flips] |
 
 ## Quickstart
 
@@ -80,6 +80,7 @@ pip install modal==1.7.1 && modal deploy scripts/modal_baseline.py && python scr
 | [GRPO loop check](results/cpu-grpo/README.md) | Qwen3-0.6B on two-digit additions | Released |
 | Addition adapters: [0.6B](https://huggingface.co/fuchang33/Qwen3-0.6B-GRPO-Addition-LoRA), [1.7B](https://huggingface.co/fuchang33/Qwen3-1.7B-GRPO-Addition-LoRA), [4B](https://huggingface.co/fuchang33/Qwen3-4B-GRPO-Addition-LoRA) | Qwen3 LoRAs from the loop check at three sizes, on Hugging Face | Released |
 | [Baseline, thinking](results/baseline-gpu/RESULTS.md) and [direct](results/baseline-gpu-nothink/RESULTS.md) | every answer with its score, all 3,642 problems | Released |
+| [100,000-problem evaluation suite](data/processed/manifest_eval_100k.json) | eleven sets, decontaminated, built by `scripts/build_eval_100k.py` | Released |
 | SFT adapter | LoRA for Qwen4-35B-A3B, on [Hugging Face](https://huggingface.co/fuchang33/qwen4-reasoning-lab) | Planned (Gate 2) |
 | Async GRPO adapter | LoRA for Qwen4-35B-A3B, on [Hugging Face](https://huggingface.co/fuchang33/qwen4-reasoning-lab) | Planned (Gate 3) |
 
@@ -171,6 +172,31 @@ The adapter from one more run is [on Hugging Face](https://huggingface.co/fuchan
 ## Evaluation
 
 Every answer can also be browsed problem by problem on Hugging Face: [qwen4-reasoning-lab-evals](https://huggingface.co/datasets/fuchang33/qwen4-reasoning-lab-evals).
+
+### The 100,000-problem suite
+
+Training-time measurement runs on 100,000 problems, not on the four official test sets alone: a 1.3-point resolution is fine for a
+question about thinking, but not for a trained model whose gain is expected to be smaller. Eleven sets, every source pinned to a
+revision, every pool decontaminated against the official test sets (exact problem hash plus 13-word overlap) and against the rest
+of the suite. `python3 scripts/build_eval_100k.py` rebuilds it; [`manifest_eval_100k.json`](data/processed/manifest_eval_100k.json)
+records the counts and sha256 of every file, and the audit of every pool is in [`results/data-audit-100k/`](results/data-audit-100k/summary.json).
+
+| Set | Problems | Source |
+|:--|--:|:--|
+| gsm8k | 1,319 | official GSM8K test |
+| math500 | 500 | official MATH-500 test |
+| arc_challenge | 1,170 | official ARC-Challenge test, 2 repeated problems removed |
+| logiqa | 650 | official LogiQA test, 1 repeated problem removed |
+| gsm8k_train | 7,469 | GSM8K train, decontaminated |
+| math_train | 7,316 | MATH-lighteval train, decontaminated |
+| math_rest | 500 | MATH-lighteval test, the part MATH-500 does not cover |
+| svamp | 1,000 | SVAMP train + test |
+| mawps | 2,647 | Calc-mawps train + validation + test |
+| aqua | 508 | AQuA-RAT test + validation |
+| metalmath | 76,921 | MetaMathQA, stratified over its type field, filling the suite to exactly 100,000 |
+
+`gpu_baseline.sh` measures the whole suite on one H200 in both modes (stage 0-1 of the budget below); `scripts/evaluate.py --sets`
+and `scripts/verify_run.py --sets` take any subset of the set names.
 
 <!-- results:start -->
 ### Baseline on all 3,642 problems
@@ -271,12 +297,13 @@ Filled in by hand after each GPU run. `TBD` means **not measured yet**.
 
 | Stage | GPU | Planned GPU-hours | Used | Cost (USD) | Passed its check? | Evidence |
 |:--|:--|--:|--:|--:|:-:|:--|
+| 0-1. Baseline on H200 | 1x H200 | 15 | TBD | TBD | TBD | the 100,000-problem suite, both modes |
 | 1. Baseline | 1x H100 | not in the request | 4.7 (A10) | own hardware | yes | `results/baseline-gpu/` |
 | 2. Sampling and SFT | 1x H200 | 22 | TBD | TBD | TBD | TBD |
 | 3. Async GRPO | 2x H200 | 43 | TBD | TBD | TBD | TBD |
-| 4. Comparison | 1x H200 | 16 | TBD | TBD | TBD | TBD |
-| Reserve, 25% | | 20 | TBD | TBD | – | TBD |
-| **Total, stages 2 to 4 and reserve** | | **101** | TBD | TBD | | |
+| 4. Comparison | 1x H200 | 61 | TBD | TBD | TBD | TBD |
+| Reserve, 25% | | 35 | TBD | TBD | – | TBD |
+| **Total, stages 0-1 to 4 and reserve** | | **176** | TBD | TBD | | |
 
 ## Training recipe
 
@@ -312,24 +339,24 @@ Start with the [two-GPU check](docs/gate0_smoke_test.md).
 
 ## Plan & budget
 
-After the baseline, roughly **101 H200 GPU-hours** are needed (about \$376 to \$581 at Lium prices). If any stage fails its check, stop spending.
+Roughly **176 H200 GPU-hours** are needed (about \$655 to \$1,011 at Lium prices). If any stage fails its check, stop spending.
 
-**Prerequisite for requesting compute:** the stage 1 baseline must pass in full. That means all 3,642 problems evaluated in both modes, with every number recomputed from the raw answers. The status at the top says how far it is. Compute for the stages below is requested only after that.
+**Prerequisite for requesting compute:** stage 0-1 must pass in full. That means the 100,000-problem suite evaluated in both modes on one H200, with every number recomputed from the raw answers. The A10 run over the official 3,642 problems already stands as the gate-0 evidence that the pipeline works. Compute for the stages below is requested only after that.
 
 <p>
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/figures/budget-en-dark.svg">
-  <img src="assets/figures/budget-en-light.svg" width="100%" alt="H200 GPU-hour allocation, 101 hours in total: sampling and SFT 22 hours, async GRPO 43 hours, comparison 16 hours, reserve 20 hours.">
+  <img src="assets/figures/budget-en-light.svg" width="100%" alt="H200 GPU-hour allocation, 176 hours in total: baseline 15 hours, sampling and SFT 22 hours, async GRPO 43 hours, comparison 61 hours, reserve 35 hours.">
 </picture>
 </p>
 
 | Stage | Pass condition | H200 hours |
 |:--|:--|--:|
-| **1. Baseline** | All 3,642 problems evaluated in both modes, every number recomputed from raw answers | Not counted: one H100, at most \$10 |
+| **0-1. Baseline** | All 100,000 problems evaluated in both modes, every number recomputed from raw answers | 15 |
 | **2. Sampling and SFT** | The selected checkpoint is no worse than the base model on validation | 22 |
 | **3. Async GRPO** | Reward rises, and the rise holds on validation | 43 |
-| **4. Comparison** | Three models, 8 answers per problem; public report, adapters, and all answers | 16 |
-| Reserve, 25% | | 20 |
+| **4. Comparison** | Three models, one answer per problem on the 100,000-problem suite; public report, adapters, and all answers | 61 |
+| Reserve, 25% | | 35 |
 
 [How the hours were calculated](docs/compute_budget.md)
 

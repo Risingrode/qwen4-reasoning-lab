@@ -11,7 +11,8 @@ steps into the answer instead; we found no published measurement of what that co
 
 ## Gate 1 decides what is trained
 
-The baseline runs both modes over all 3,642 problems. The rule is fixed before it runs:
+Gate 0-1 measures the 100,000-problem suite on one H200 in both modes; the A10 run over the official 3,642 problems
+already stands as gate-0 evidence that the pipeline works. The rule is fixed before it runs:
 
 1. **Thinking is at least 3 points better**, pooled: the direct mode is trained to catch up. Recovering half of such a gap
    would still be visible to the pooled test (1.3 points at 8% flips, [statistics.md](statistics.md)).
@@ -39,7 +40,7 @@ Both start from the untouched base model and adapt the same LoRA layers, so they
 * **H1**: the SFT arm raises the pooled share of answers that count, in the trained mode (primary test in
   [statistics.md](statistics.md)).
 * **H2**: the GRPO arm does.
-* **H0**: no difference that these 3,642 problems can show. A plausible outcome, and it will be published like any other.
+* **H0**: no difference that these 100,000 problems can show. A plausible outcome, and it will be published like any other.
 
 Also reported for both arms, without a hypothesis: tokens per answer, accuracy in the mode that was *not* trained, and all four
 benchmarks separately. No "+N points" is promised.
@@ -54,10 +55,10 @@ A failed gate stops the spending instead of using up the remaining credit ([comp
 | Gate | Purpose | Passes when |
 |---|---|---|
 | 0 | [checks on two GPUs](gate0_smoke_test.md) | 20 GRPO updates run, memory fits, only the adapter is synced, time per update is measured |
-| 1 | baseline, both modes | all four test sets scored in both modes with no failed request, `verify_run.py` passes; the rule above picks the mode |
+| 0-1 | baseline on H200 | the 100,000-problem suite scored in both modes with no failed request, `verify_run.py` passes; the rule above picks the mode |
 | 2 | sampling, then SFT | the chosen checkpoint scores at least as high as the base model on validation |
 | 3 | GRPO | reward rises **and** the chosen checkpoint scores at least as high as the base model on validation |
-| 4 | final comparison | three models, 8 samples per problem in the trained mode; report, adapters and all outputs published |
+| 4 | final comparison | three models, one answer per problem on the 100,000-problem suite in the trained mode and one in the other; report, adapters and all outputs published |
 
 ## Known risks
 

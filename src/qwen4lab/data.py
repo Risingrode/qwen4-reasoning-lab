@@ -21,7 +21,7 @@ import re
 from collections import defaultdict
 from typing import Callable, Iterable, Optional
 
-from .answers import extract_gsm8k_gold, last_boxed
+from .answers import extract_gsm8k_gold, extract_metalmath_gold, last_boxed
 from .fastngram import overlap_flags
 from .prompts import LETTERS, build_messages
 
@@ -105,6 +105,86 @@ def norm_logiqa(row: dict, idx: int, split: str) -> Optional[dict]:
                         difficulty="exam", kind="choice", problem=problem, choices=opts,
                         answer=LETTERS[gold])
 
+
+def _gold_number(x) -> str:
+    """49.0 -> '49', 6.2222 -> '6.2222' (str, not repr, so floats keep their shortest form)."""
+    return str(int(x)) if float(x).is_integer() else str(float(x))
+
+
+def _answer_number(value) -> Optional[float]:
+    """A gold answer as a float: the datasets library hands over int/float columns as such but the
+    SVAMP release stores them as strings ("145"); anything else (bool, junk text) is unusable."""
+    if isinstance(value, bool):
+        return None
+    if isinstance(value, (int, float)):
+        return float(value)
+    if isinstance(value, str):
+        try:
+            return float(value)
+        except ValueError:
+            return None
+    return None
+
+
+def norm_svamp(row: dict, idx: int) -> Optional[dict]:
+    """ChilleD/SVAMP row: ID / Body / Question / Answer / Type (the py-svamp problems)."""
+    gold = _answer_number(row["Answer"])
+    if gold is None:
+        return None
+    problem = row.get("question_concat") or f"{row['Body']}\n{row['Question']}"
+    if not str(problem).strip():
+        return None
+    # one row of the release spells the type "Common-Divison"; keep the category honest
+    kind = str(row["Type"]).replace("Common-Divison", "Common-Division")
+    ident = str(row.get("ID") or "").strip() or str(idx)
+    return make_example(id=f"svamp-{ident}", source="svamp", category=_slug(kind),
+                        difficulty="grade_school", kind="math", problem=problem,
+                        answer=_gold_number(gold), solution=None)
+
+
+def norm_mawps(row: dict, idx: int) -> Optional[dict]:
+    """MU-NLPC/Calc-mawps row: id / question / result_float (the MAWPS word problems)."""
+    x = row["result_float"]
+    if isinstance(x, bool) or not isinstance(x, (int, float)):
+        return None
+    ident = str(row["id"])
+    ident = ident[len("mawps__"):] if ident.startswith("mawps__") else (ident or str(idx))
+    return make_example(id=f"mawps-{ident}", source="mawps", category="word_problem",
+                        difficulty="grade_school", kind="math", problem=row["question"],
+                        answer=_gold_number(x), solution=None)
+
+
+_AQUA_PREFIX = re.compile(r"^([A-E])\)\s*")
+
+
+def norm_aqua(row: dict, idx: int, split: str) -> Optional[dict]:
+    """deepmind/aqua_rat row: question / options ['A)21', ...] / correct letter (AQuA-RAT)."""
+    opts = row["options"]
+    if not isinstance(opts, list) or not (2 <= len(opts) <= len(LETTERS)):
+        return None
+    texts = []
+    for j, o in enumerate(opts):
+        m = _AQUA_PREFIX.match(str(o))
+        text = str(o)[m.end():].strip() if m else ""
+        if m is None or m.group(1) != LETTERS[j] or not text:
+            return None
+        texts.append(text)
+    key = str(row["correct"]).strip()
+    if key not in LETTERS or LETTERS.index(key) >= len(opts):
+        return None
+    return make_example(id=f"aqua-{split}-{idx}", source="aqua", category="algebra_mc",
+                        difficulty="exam", kind="choice", problem=row["question"],
+                        choices=texts, answer=key, solution=row.get("rationale"))
+
+
+def norm_metalmath(row: dict, idx: int) -> Optional[dict]:
+    """meta-math/MetaMathQA row: query / response / type (one solved example per problem)."""
+    gold = extract_metalmath_gold(str(row["response"]))
+    if gold is None:
+        return None
+    return make_example(id=f"metalmath-{idx}", source="metalmath",
+                        category=_slug(row.get("type", "unknown")), difficulty="unknown",
+                        kind="math", problem=row["query"], answer=gold, solution=None)
 
 # ------------------------------------------------------- hygiene / splitting
 def norm_text(s: str) -> str:
