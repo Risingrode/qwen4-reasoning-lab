@@ -4,6 +4,7 @@
 
 [![grader audit](https://img.shields.io/badge/grader%20audit-44%2C986%20of%2044%2C986-2ea44f)](results/verifier-audit/RESULTS.md)
 [![test-set overlap](https://img.shields.io/badge/test--set%20overlap-206%20rows%20removed-2ea44f)](results/data-audit/summary.json)
+[![GRPO round 1](https://img.shields.io/badge/GRPO%20round%201-%2B3.3%20pp%2C%20%E2%88%9237%25%20tokens-e85a17)](results/trained-gpu/RESULTS.md)
 [![model](https://img.shields.io/badge/model-Qwen4--35B--A3B-7c3aed)](https://huggingface.co/Qwen/Qwen4-35B-A3B)
 [![license](https://img.shields.io/badge/license-Apache--2.0-0969da)](LICENSE)
 [![Hugging Face](https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-model%20%26%20evals-ffcc4d)](https://huggingface.co/collections/fuchang33/qwen4-reasoning-lab-6b2ce522b6c4721f06d46955)
@@ -34,6 +35,16 @@
 | 100,000 | 44,986 | 206 | +6.0 个百分点 | +3.3 个百分点 | −37% |
 |:-:|:-:|:-:|:-:|:-:|:-:|
 | <sub>十一套评测套件覆盖的题目</sub> | <sub>已知正确判定的答案，全部判对</sub> | <sub>与测试集重复、已删除的训练数据</sub> | <sub>全部 3,642 道测试题上测得的思考提升</sub>[^flips] | <sub>同样这些题上训练后模型的提升</sub>[^trained] | <sub>更短的回答，同样的准确率</sub>[^trained] |
+
+### 结果一览
+
+| 回答模式 | 准确率 | 平均 token | 回答速度 |
+|:--|--:|--:|--:|
+| 先思考再回答 | **94.6%** | 556 | 基准 |
+| 直接回答，未训练模型 | 88.6% | 427 | — |
+| **直接回答，GRPO 训练后模型** | **91.9%**[^glance] | **268** | **比未训练的直接回答约快 37%** |
+
+训练后模型把思考准确率的一半以上还了回来，回答却短了三分之一。不需要推理解析器，不用管理思考预算——下游每个调用方 serving 的就是这个模式。
 
 ## 快速开始
 
@@ -459,3 +470,5 @@ A100 上的运行在 [Thunder Compute](https://www.thundercompute.com) 完成。
 [^flips]: 四套合计 +6.0 个百分点（95% 区间 +4.8 到 +7.2，精确 McNemar 检验 p < 0.001）；同样这四套测试集在 8% 判定翻转率下能以 80% 统计功效分辨这种规模的翻转。
 
 [^trained]: 四套官方测试集 3,639 道配对题目合计 +3.3 个百分点（95% 区间 +1.9 到 +4.6，精确 McNemar 检验 p < 0.001）；同样这些题的平均回答长度从 427 个 token 降到 268 个，训练后的模型回答也约快 37%。
+
+[^glance]: 四套官方测试集合计（3,642 题）。训练后模型与未训练的直接回答在同样 3,639 道配对题目上比较：88.6% + 3.3 个百分点 = 91.9%。逐套数字见下方训练后模型一节。

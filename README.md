@@ -4,6 +4,7 @@
 
 [![grader audit](https://img.shields.io/badge/grader%20audit-44%2C986%20of%2044%2C986-2ea44f)](results/verifier-audit/RESULTS.md)
 [![test-set overlap](https://img.shields.io/badge/test--set%20overlap-206%20rows%20removed-2ea44f)](results/data-audit/summary.json)
+[![GRPO round 1](https://img.shields.io/badge/GRPO%20round%201-%2B3.3%20pp%2C%20%E2%88%9237%25%20tokens-e85a17)](results/trained-gpu/RESULTS.md)
 [![model](https://img.shields.io/badge/model-Qwen4--35B--A3B-7c3aed)](https://huggingface.co/Qwen/Qwen4-35B-A3B)
 [![license](https://img.shields.io/badge/license-Apache--2.0-0969da)](LICENSE)
 [![Hugging Face](https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-model%20%26%20evals-ffcc4d)](https://huggingface.co/collections/fuchang33/qwen4-reasoning-lab-6b2ce522b6c4721f06d46955)
@@ -34,6 +35,16 @@ Fine-tuning results are easy to get wrong: test questions leak into training dat
 | 100,000 | 44,986 | 206 | +6.0 pp | +3.3 pp | −37% |
 |:-:|:-:|:-:|:-:|:-:|:-:|
 | <sub>evaluation-suite problems across eleven sets</sub> | <sub>answers with known correct verdicts, all graded correctly</sub> | <sub>training rows removed for overlapping with test sets</sub> | <sub>thinking gain over all 3,642 test problems</sub>[^flips] | <sub>trained-model gain over the same problems</sub>[^trained] | <sub>shorter answers, same accuracy</sub>[^trained] |
+
+### Results at a glance
+
+| Answer mode | Accuracy | Mean tokens | Answer speed |
+|:--|--:|--:|--:|
+| Thinking before answering | **94.6%** | 556 | baseline |
+| Direct, untouched model | 88.6% | 427 | — |
+| **Direct, GRPO-trained model** | **91.9%**[^glance] | **268** | **about 37% faster than the untouched direct mode** |
+
+The trained model gives back more than half of thinking's accuracy, with answers a third shorter. No reasoning parser, no thinking budget to manage — and this is the mode every downstream caller serves.
 
 ## Quickstart
 
@@ -473,3 +484,5 @@ Code: [Apache-2.0](LICENSE), the same as the model. Datasets keep [their own lic
 [^flips]: +6.0 points pooled, 95% CI +4.8 to +7.2, exact McNemar p < 0.001; the same four test sets resolve a flip of this size with 80% statistical power at an 8% verdict-flip rate.
 
 [^trained]: +3.3 points pooled over the 3,639 problems of the four official sets, 95% CI +1.9 to +4.6, exact McNemar p < 0.001; mean answer length on the same problems fell from 427 to 268 tokens, so the trained model also answers about 37% faster.
+
+[^glance]: Pooled over the four official test sets (3,642 problems). The trained model is paired against the untouched direct mode on the same 3,639 problems: 88.6% + 3.3 points = 91.9%. Per-set numbers in the trained-model block below.
