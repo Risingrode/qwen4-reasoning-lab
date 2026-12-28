@@ -34,7 +34,7 @@ def compare(base: Path, tuned: Path, sets=SETS, caps: dict | None = None) -> str
             for side, run in zip(pooled, runs):
                 side += run
     adjusted = dict(zip(results, holm([r["p"] for r in results.values()])))
-    lines = ["| benchmark | n | base | tuned | diff (pts) | 95% CI (pts) | p |", "|---|---|---|---|---|---|---|"]
+    lines = ["| benchmark | n | direct | thinking | diff (pts) | 95% CI (pts) | p |", "|---|---|---|---|---|---|---|"]
     if results:
         r = paired_compare(*pooled)
         lines.append(row("**all (primary)**", r, f"{r['p']:.3f}"))
