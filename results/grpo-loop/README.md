@@ -10,7 +10,7 @@ Three things differ from the real training:
 * **The task** is adding two 2-digit numbers in at most 48 tokens. The model can add, but it often writes too much and is cut off,
   and then earns nothing. What it has to learn is a shorter right answer.
 * **vLLM and FlashAttention**, which need a GPU, are replaced by lightweight stand-ins with the same interface
-  (`scripts/cpu_vllm_standin.py`, `scripts/cpu_grpo_check.py`). They sample from the real model with the real adapter.
+  (`scripts/loop_vllm_standin.py`, `scripts/loop_grpo_check.py`). They sample from the real model with the real adapter.
 
 ## Result
 
@@ -57,7 +57,7 @@ pip install torch==2.15.0 transformers==5.27.1 trl==1.20.0 peft datasets aiohttp
 ```
 
 ```bash
-python scripts/cpu_grpo_check.py --out runs/cpu-grpo
+python scripts/loop_grpo_check.py --out runs/loop-grpo
 ```
 
 [`.github/workflows/training-check.yml`](../../.github/workflows/training-check.yml) repeats it whenever the training code changes.

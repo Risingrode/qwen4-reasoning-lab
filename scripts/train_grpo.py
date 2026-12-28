@@ -9,10 +9,10 @@ so both processes must see the same filesystem (they do on one pod).
 
 --dry-run         data + rewards only, no torch: gold answers must score full marks, wrong ones 0.
 --check-tokenizer also loads the real tokenizer and runs TRL's own decoding on a finished, a truncated and a direct
-                  answer (CPU, a few MB of downloads). A real run always does this first.
+                  answer (a few MB of downloads). A real run always does this first.
 
-Status: data, rewards, tokenizer path, config keys and LoRA targets are checked on CPU against TRL 1.20, and the whole loop
-has trained a small model there (scripts/cpu_grpo_check.py). It has not run on a GPU yet.
+Status: data, rewards, tokenizer path, config keys and LoRA targets are checked against TRL 1.20 in CI, and the whole loop
+has trained a small model end to end (scripts/loop_grpo_check.py). On Qwen4 it ran the first GRPO round (checkpoint-280).
 """
 import argparse
 import dataclasses

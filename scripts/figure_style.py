@@ -11,7 +11,9 @@ THEMES = {
     "dark": {"text": "#f0f6fc", "muted": "#9198a1", "grid": "#2b323b", "gray": "#6b7580", "blue": "#338ced",
              "orange": "#e76624", "bg": "#0d1117", "box": "#151b23", "edge": "#3d444d", "badge": "#1f6feb",
              "purple": "#a371f7", "purple_text": "#a371f7", "orange_text": "#f0883e"}}
-NAMES = {"gsm8k": "GSM8K", "math500": "MATH-500", "arc_challenge": "ARC-Challenge", "logiqa": "LogiQA"}
+NAMES = {"gsm8k": "GSM8K", "math500": "MATH-500", "arc_challenge": "ARC-Challenge", "logiqa": "LogiQA",
+          "math_rest": "MATH-rest", "svamp": "SVAMP", "mawps": "MAWPS", "aqua": "AQuA-RAT",
+          "metalmath": "MetaMathQA", "gsm8k_train": "GSM8K train", "math_train": "MATH train"}
 
 
 def pyplot():

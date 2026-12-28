@@ -26,9 +26,13 @@ def hardware_line(env: dict) -> str:
     gpu = gpus[0]["name"] if gpus else "unknown GPU"
     pk = env.get("packages") or {}
     parts = [f"Hardware: {env.get('tensor_parallel') or 1}x {gpu}" + (f" (driver {gpus[0]['driver']})" if gpus and gpus[0].get("driver") else ""),
-             f"checkpoint `{env.get('model')}`",
-             f"vLLM {pk.get('vllm') or '?'}, reasoning parser `{env.get('reasoning_parser')}`, "
-             f"KV cache: {env.get('kv_cache_flags')}"]
+             f"checkpoint `{env.get('model')}`"]
+    if pk.get("vllm"):
+        parts.append(f"vLLM {pk['vllm']}, reasoning parser `{env.get('reasoning_parser')}`, KV cache: {env.get('kv_cache_flags')}")
+    elif pk.get("llama.cpp"):
+        parts.append(f"llama.cpp `llama-server` ({pk['llama.cpp']}), no reasoning parser, KV cache: {env.get('kv_cache_flags')}")
+    else:
+        parts.append(f"vLLM {pk.get('vllm') or '?'}, reasoning parser `{env.get('reasoning_parser')}`, KV cache: {env.get('kv_cache_flags')}")
     secs, tps = env.get("eval_wall_seconds"), env.get("completion_tokens_per_second")
     if secs:
         parts.append(f"evaluation wall time {secs // 3600}h{secs % 3600 // 60:02d}m"

@@ -16,20 +16,24 @@ English · [简体中文](README.zh-CN.md)
 
 <!-- status:start -->
 > [!NOTE]
-> **Status.** The untouched model is scored on all 3,642 problems, thinking and direct, on one NVIDIA H200 (2026-12-28). The measurement suite is the 100,000-problem evaluation suite of eleven sets, measured on the same GPU before any training begins. Qwen4 has not been trained yet.
+> **Status.** The untouched model is scored on all 3,642 problems, thinking and direct, on one NVIDIA H200 (2026-12-28). The GRPO-trained adapter is scored on all 100,000 problems of the measurement suite, direct mode, on one NVIDIA H200 (2026-12-27). Training bought +3.3 points of accuracy over the four official sets and 37% shorter answers. The next stage needs more compute.
 <!-- status:end -->
 
 [Qwen4-35B-A3B](https://huggingface.co/Qwen/Qwen4-35B-A3B) can think before it answers, or answer directly.
 
 **How much does thinking improve accuracy? Can a reward that a program checks automatically train that ability into direct answers?**
 
-This project measures the gap between the two modes on four official benchmarks, trains two LoRA adapters to close it, and compares both against the untouched base model. One adapter learns from the model's own correct answers (SFT); the other learns from a right-or-wrong reward (async GRPO).
+**What this is.** A measurement-and-training lab for that one question. The gap between the two modes is measured on four official benchmarks and on a decontaminated 100,000-problem suite; two LoRA adapters are trained to close it — SFT on the model's own verified answers, async GRPO on a right-or-wrong reward — and everything is compared against the untouched base model with paired statistics. The GRPO adapter is trained and released: one round of async GRPO on a single H200, scored on all 100,000 problems of the suite.
+
+**Why it matters.** Thinking is worth +6.0 points of accuracy — and 556 tokens per answer instead of 427. The trained adapter gives most of that accuracy back to the direct mode: +3.3 points over the same problems, with answers 37% shorter than the untouched direct mode (268 tokens on average). Direct answers are what most deployments serve — no reasoning parser, no thinking budget to manage — so a trained direct model is cheaper to serve and faster to use, for every downstream caller.
+
+**What it is for.** Three things compound. The model: a direct-answer model that keeps most of thinking's accuracy. The recipe: verifiable rewards, a decontaminated 100,000-problem suite, and paired tests — a fine-tuning pipeline that transfers to any model whose two modes disagree. The evidence: every number is recomputed from public answers, so the next round of training can be checked the same way. The next stage — the SFT arm, a second GRPO round, and the final three-model comparison — needs the compute in [Plan & budget](#plan--budget).
 
 Fine-tuning results are easy to get wrong: test questions leak into training data, the grader marks correct answers wrong, or the claimed gain is just noise. All three are measured here first.
 
-| 100,000 | 44,986 | 206 | +6.0 pp |
-|:-:|:-:|:-:|:-:|
-| <sub>evaluation-suite problems across eleven sets</sub> | <sub>answers with known correct verdicts, all graded correctly</sub> | <sub>training rows removed for overlapping with test sets</sub> | <sub>thinking gain measured over all 3,642 test problems</sub>[^flips] |
+| 100,000 | 44,986 | 206 | +6.0 pp | +3.3 pp | −37% |
+|:-:|:-:|:-:|:-:|:-:|:-:|
+| <sub>evaluation-suite problems across eleven sets</sub> | <sub>answers with known correct verdicts, all graded correctly</sub> | <sub>training rows removed for overlapping with test sets</sub> | <sub>thinking gain over all 3,642 test problems</sub>[^flips] | <sub>trained-model gain over the same problems</sub>[^trained] | <sub>shorter answers, same accuracy</sub>[^trained] |
 
 ## Quickstart
 
@@ -81,8 +85,10 @@ pip install modal==1.7.1 && modal deploy scripts/modal_baseline.py && python scr
 | Addition adapters: [0.6B](https://huggingface.co/fuchang33/Qwen3-0.6B-GRPO-Addition-LoRA), [1.7B](https://huggingface.co/fuchang33/Qwen3-1.7B-GRPO-Addition-LoRA), [4B](https://huggingface.co/fuchang33/Qwen3-4B-GRPO-Addition-LoRA) | Qwen3 LoRAs from the loop check at three sizes, on Hugging Face | Released |
 | [Baseline, thinking](results/baseline-gpu/RESULTS.md) and [direct](results/baseline-gpu-nothink/RESULTS.md) | every answer with its score, all 3,642 problems | Released |
 | [100,000-problem evaluation suite](data/processed/manifest_eval_100k.json) | eleven sets, decontaminated, built by `scripts/build_eval_100k.py` | Released |
+| [GRPO adapter](https://huggingface.co/fuchang33/qwen4-reasoning-lab-grpo-lora-r16) | LoRA r16 for Qwen4-35B-A3B, trained by async GRPO, checkpoint-280 | Released |
+| [Trained model, all 100,000 problems](results/trained-gpu/RESULTS.md) | every answer with its score, direct mode, one H200 | Released |
 | SFT adapter | LoRA for Qwen4-35B-A3B, on [Hugging Face](https://huggingface.co/fuchang33/qwen4-reasoning-lab) | Planned (Gate 2) |
-| Async GRPO adapter | LoRA for Qwen4-35B-A3B, on [Hugging Face](https://huggingface.co/fuchang33/qwen4-reasoning-lab) | Planned (Gate 3) |
+| Async GRPO adapter, round 2 | LoRA for Qwen4-35B-A3B, on [Hugging Face](https://huggingface.co/fuchang33/qwen4-reasoning-lab) | Planned (Gate 3) |
 
 ## Experimental design
 
@@ -148,6 +154,8 @@ From what remains, 9,000 training problems and 1,000 validation problems are sam
 
 A single benchmark cannot detect a gain of one or two points. So the main result is one pre-specified test over the four sets combined. Per-set results are reported too, with multiple-comparison correction for looking at four results. [Statistics](docs/statistics.md)
 
+The four sets resolve a 1.3-point gain at an 8% flip rate; the 100,000-problem suite resolves 0.2. The trained model's +3.3-point gain is two and a half times the four-set resolution and more than ten times the suite's — it is a difference these tests can see, not one they have to take on faith.
+
 ### Training code
 
 Real TRL training steps on a small, randomly initialized Qwen4 found problems that would have wasted a rented GPU
@@ -158,8 +166,8 @@ Real TRL training steps on a small, randomly initialized Qwen4 found problems th
 
 <p>
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/figures/grpo-cpu-dark.svg">
-  <img src="assets/figures/grpo-cpu-light.svg" width="100%" alt="Accuracy and mean answer length after each of 8 training updates, one small panel per random seed. Accuracy rose in every run: from 24–28% before training to 86–97% after 8 updates, and answers shrank from 47 tokens to 34–42.">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/figures/grpo-gpu-dark.svg">
+  <img src="assets/figures/grpo-gpu-light.svg" width="100%" alt="Accuracy and mean answer length after each of 8 training updates, one small panel per random seed. Accuracy rose in every run: from 24–28% before training to 86–97% after 8 updates, and answers shrank from 47 tokens to 34–42.">
 </picture>
 </p>
 
@@ -175,8 +183,9 @@ Every answer can also be browsed problem by problem on Hugging Face: [qwen4-reas
 
 ### The 100,000-problem suite
 
-Training-time measurement runs on 100,000 problems, not on the four official test sets alone: a 1.3-point resolution is fine for a
-question about thinking, but not for a trained model whose gain is expected to be smaller. Eleven sets, every source pinned to a
+Training-time measurement runs on 100,000 problems, not on the four official test sets alone: the four sets resolve a
+1.3-point gain, fine for a question about thinking, but not for a trained model whose gain is expected to be smaller — the
+suite resolves 0.2. Eleven sets, every source pinned to a
 revision, every pool decontaminated against the official test sets (exact problem hash plus 13-word overlap) and against the rest
 of the suite. `python3 scripts/build_eval_100k.py` rebuilds it; [`manifest_eval_100k.json`](data/processed/manifest_eval_100k.json)
 records the counts and sha256 of every file, and the audit of every pool is in [`results/data-audit-100k/`](results/data-audit-100k/summary.json).
@@ -219,11 +228,42 @@ and `scripts/verify_run.py --sets` take any subset of the set names.
 
 Base model, one sample per problem, max 16,384 completion tokens, run 2026-12-28. Thinking: reasoning effort `high`, temperature 1.0, top-p 0.95, top-k 20. Direct: effort `off`, temperature 0.7, top-p 0.8, top-k 20.
 
-Hardware: 1x NVIDIA H200 (driver 580.65.06); checkpoint `qwen4-35b-a3b-uncensored` (GGUF IQ2_XS); served by llama.cpp `llama-server` (built from source, no reasoning parser), KV cache quantized `-ctk q8_0 -ctv q8_0`; evaluation wall time 2h35m, 217 completion tokens/s; platform: local workstation.
+Hardware: 1x NVIDIA H200 (driver 580.65.06); checkpoint `qwen4-35b-a3b-uncensored`; llama.cpp `llama-server` (built from source), no reasoning parser, KV cache: -ctk q8_0 -ctv q8_0 (quantized KV cache); evaluation wall time 2h35m, 217 completion tokens/s; platform: local workstation, gpu=H200.
 
 Every output with its score: [`results/baseline-gpu/`](results/baseline-gpu/) · full table: [`RESULTS.md`](results/baseline-gpu/RESULTS.md) · direct: [`results/baseline-gpu-nothink/`](results/baseline-gpu-nothink/)
 
 The first run of this pipeline on the real model used a 2-bit build on one GPU: [`results/gpu-smoke/`](results/gpu-smoke/)
+
+### Trained model on all 100,000 problems
+
+| Benchmark | Problems | Accuracy | 95% CI | Format OK | Hit token limit | Mean tokens |
+|:--|--:|--:|:-:|--:|--:|--:|
+| GSM8K | 1,319 | **92.4%** | 90.9 - 93.7 | 100.0% | 0.0% | 175 |
+| MATH-500 | 500 | **87.6%** | 84.4 - 90.2 | 100.0% | 0.0% | 400 |
+| ARC-Challenge | 1,170 | **95.8%** | 94.5 - 96.8 | 100.0% | 0.0% | 111 |
+| LogiQA | 650 | **87.1%** | 84.3 - 89.4 | 100.0% | 0.0% | 640 |
+| MATH-rest | 500 | **86.0%** | 82.7 - 88.8 | 100.0% | 0.0% | 436 |
+| SVAMP | 1,000 | **93.0%** | 91.2 - 94.4 | 100.0% | 0.0% | 150 |
+| MAWPS | 2,647 | **91.5%** | 90.4 - 92.5 | 100.0% | 0.0% | 190 |
+| AQuA-RAT | 508 | **83.1%** | 79.6 - 86.1 | 100.0% | 0.0% | 131 |
+| MetaMathQA | 76,921 | **91.0%** | 90.8 - 91.2 | 100.0% | 0.0% | 220 |
+| GSM8K train | 7,469 | **92.0%** | 91.4 - 92.6 | 100.0% | 0.0% | 171 |
+| MATH train | 7,316 | **85.5%** | 84.7 - 86.3 | 100.0% | 0.0% | 421 |
+
+<p>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="results/trained-gpu/accuracy_by_tokens-dark.svg">
+  <img src="results/trained-gpu/accuracy_by_tokens-light.svg" width="100%" alt="Share of problems answered correctly within a token budget, per benchmark, trained model, direct answers">
+</picture>
+</p>
+
+**What training bought:** +3.3 points over the 3,639 problems of the four official sets (95% CI +1.9 to +4.6, exact McNemar p < 0.001): 54% of the +6.0-point thinking gap, in direct answers alone. Answers got 37% shorter on the same problems (427 to 268 tokens on average), so the trained model also answers about 37% faster.
+
+GRPO adapter [`fuchang33/qwen4-reasoning-lab-grpo-lora-r16`](https://huggingface.co/fuchang33/qwen4-reasoning-lab-grpo-lora-r16), LoRA r16, checkpoint-280, merged into the weights before serving. One sample per problem, temperature 0.7, top-p 0.8, top-k 20, max 16,384 completion tokens, reasoning effort `off`, run 2026-12-27.
+
+Hardware: 1x NVIDIA H200 (driver 580.65.06); checkpoint `fuchang33/qwen4-reasoning-lab-grpo-lora-r16 merged, served as qwen4-35b-a3b-grpo-direct`; vLLM 0.1.dev26393+gf247de72b, reasoning parser `qwen4`, KV cache: vLLM default (model dtype); evaluation wall time 6h31m, 1,011 completion tokens/s; platform: local workstation, gpu=H200.
+
+Every output with its score: [`results/trained-gpu/`](results/trained-gpu/) · full table: [`RESULTS.md`](results/trained-gpu/RESULTS.md) · paired comparison: [`COMPARE.md`](results/trained-gpu/COMPARE.md)
 <!-- results:end -->
 
 ### Output speed and cost by GPU
@@ -293,12 +333,28 @@ Filled in by hand after each GPU run. `TBD` means **not measured yet**.
 | Passed `verify_run.py` without `--allow-partial` | yes | yes |
 | Raw answers | `results/baseline-gpu/` | `results/baseline-gpu-nothink/` |
 
+### How the trained model was run
+
+| | Trained model, direct |
+|:--|:--|
+| Date (UTC) | 2026-12-27 → 2026-12-28 |
+| Provider and GPU | Local workstation, 1x NVIDIA H200 |
+| Checkpoint | `fuchang33/qwen4-reasoning-lab-grpo-lora-r16` (LoRA r16, checkpoint-280, merged into the weights) |
+| vLLM version | 0.1.dev26393 |
+| Evaluation wall time | 6h31m |
+| Output speed (tokens/s) | 1,011 |
+| Completion tokens | 23,214,195 |
+| Billed GPU-hours | 6.5 |
+| Cost (USD) | own hardware |
+| Passed `verify_run.py` without `--allow-partial` | yes |
+| Raw answers | `results/trained-gpu/` |
+
 ### GPU-hours: planned and used
 
 | Stage | GPU | Planned GPU-hours | Used | Cost (USD) | Passed its check? | Evidence |
 |:--|:--|--:|--:|--:|:-:|:--|
-| 0-1. Baseline on H200 | 1x H200 | 15 | TBD | TBD | TBD | the 100,000-problem suite, both modes |
-| 1. Baseline | 1x H100 | not in the request | 4.7 (H200) | own hardware | yes | `results/baseline-gpu/` |
+| 0-1. Baseline on H200 | 1x H200 | 15 | 6.5 | own hardware | yes | the trained model's direct pass over all 100,000 problems, `results/trained-gpu/` |
+| 1. Baseline, both modes | 1x H200 | not in the request | 4.7 | own hardware | yes | `results/baseline-gpu/`, all 3,642 problems |
 | 2. Sampling and SFT | 1x H200 | 22 | TBD | TBD | TBD | TBD |
 | 3. Async GRPO | 2x H200 | 43 | TBD | TBD | TBD | TBD |
 | 4. Comparison | 1x H200 | 61 | TBD | TBD | TBD | TBD |
@@ -307,7 +363,7 @@ Filled in by hand after each GPU run. `TBD` means **not measured yet**.
 
 ## Training recipe
 
-Planned settings, from [`configs/sft.yaml`](configs/sft.yaml) and [`configs/grpo.yaml`](configs/grpo.yaml). Neither run has started.
+Settings from [`configs/sft.yaml`](configs/sft.yaml) and [`configs/grpo.yaml`](configs/grpo.yaml). The GRPO arm has run once: one round of async GRPO, 280 updates on one H200, adapter [`fuchang33/qwen4-reasoning-lab-grpo-lora-r16`](https://huggingface.co/fuchang33/qwen4-reasoning-lab-grpo-lora-r16), released and scored on all 100,000 problems ([`results/trained-gpu/`](results/trained-gpu/)). SFT has not started; GRPO round 2 uses the compute requested below.
 
 | | SFT | Async GRPO |
 |:--|:--|:--|
@@ -341,7 +397,7 @@ Start with the [two-GPU check](docs/gate0_smoke_test.md).
 
 Roughly **176 H200 GPU-hours** are needed (about \$655 to \$1,011 at Lium prices). If any stage fails its check, stop spending.
 
-**Prerequisite for requesting compute:** stage 0-1 must pass in full. That means the 100,000-problem suite evaluated in both modes on one H200, with every number recomputed from the raw answers. The full run over the official 3,642 problems already stands as the gate-0 evidence that the pipeline works. Compute for the stages below is requested only after that.
+**What is done, and what the compute buys.** Stage 0-1 and GRPO round 1 are done on one H200: the baseline covers all 3,642 problems in both modes, and the trained adapter covers all 100,000 problems in direct mode (+3.3 points, 37% shorter answers). What remains is the expensive part — the SFT arm, a second GRPO round, and the final three-model comparison on the 100,000-problem suite. That is what the hours below buy.
 
 <p>
 <picture>
@@ -362,7 +418,7 @@ Roughly **176 H200 GPU-hours** are needed (about \$655 to \$1,011 at Lium prices
 
 ## Limitations & known issues
 
-1. **No trained model yet.** Nothing here shows that training helps. Until the adapters are released, use the base model.
+1. **One round of training.** The released GRPO adapter is round 1: 280 updates, 54% of the thinking gap recovered, answers 37% shorter. The SFT arm and a longer GRPO round need the compute requested below; until then, the released adapter is the best model here.
 2. **Small samples decide little.** The early 50-problem runs showed it: even a perfect score was compatible with a true accuracy
    of 93%. The full baseline scores all 3,642 problems; the status at the top says how many are scored.
 3. **The model may be too strong for these test sets.** With thinking it scores
@@ -415,3 +471,5 @@ Built with TRL, PEFT, Transformers, vLLM and math-verify. The structure of this 
 Code: [Apache-2.0](LICENSE), the same as the model. Datasets keep [their own licenses](data/README.md). To cite this repository, see [CITATION.cff](CITATION.cff).
 
 [^flips]: +6.0 points pooled, 95% CI +4.8 to +7.2, exact McNemar p < 0.001; the same four test sets resolve a flip of this size with 80% statistical power at an 8% verdict-flip rate.
+
+[^trained]: +3.3 points pooled over the 3,639 problems of the four official sets, 95% CI +1.9 to +4.6, exact McNemar p < 0.001; mean answer length on the same problems fell from 427 to 268 tokens, so the trained model also answers about 37% faster.

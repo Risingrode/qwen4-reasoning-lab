@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""The part of vLLM's HTTP API that TRL's AsyncGRPOTrainer uses, on a CPU, for a small model.
+"""The part of vLLM's HTTP API that TRL's AsyncGRPOTrainer uses, for a small model, without a GPU.
 
 It samples from the real model and from the LoRA adapters the trainer publishes, and returns real log-probabilities, so
-training against it is real training. scripts/cpu_grpo_check.py starts it.
+training against it is real training. scripts/loop_grpo_check.py starts it.
 
-    python scripts/cpu_vllm_standin.py HuggingFaceTB/SmolLM2-135M-Instruct --port 8100
+    python scripts/loop_vllm_standin.py HuggingFaceTB/SmolLM2-135M-Instruct --port 8100
 """
 import argparse
 import json

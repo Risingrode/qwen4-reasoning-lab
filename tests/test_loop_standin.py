@@ -1,4 +1,4 @@
-"""scripts/cpu_vllm_standin.py: each answer comes from the adapter it was asked for, with that adapter's own log-probabilities.
+"""scripts/loop_vllm_standin.py: each answer comes from the adapter it was asked for, with that adapter's own log-probabilities.
 Needs torch, transformers and peft; .github/workflows/training-check.yml has them."""
 import json
 import sys
@@ -17,7 +17,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
 
 def test_answers_and_log_probs_come_from_the_named_adapter(tmp_path):
-    from cpu_vllm_standin import Engine, make_handler
+    from loop_vllm_standin import Engine, make_handler
     from peft import LoraConfig, get_peft_model
     torch.manual_seed(0)
     config = transformers.LlamaConfig(vocab_size=50, hidden_size=32, intermediate_size=64, num_hidden_layers=2,

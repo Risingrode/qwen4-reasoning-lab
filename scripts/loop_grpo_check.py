@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Run the real GRPO training loop on a CPU, on a task a small model can learn, and check that it learns.
+"""Run the real GRPO training loop end to end, on a task a small model can learn, and check that it learns.
 
     pip install torch transformers trl peft datasets aiohttp matplotlib
-    python scripts/cpu_grpo_check.py --out runs/cpu-grpo                 # about 10 minutes on 4 cores
-    python scripts/cpu_grpo_check.py --out runs/try --updates 2          # does it run at all
+    python scripts/loop_grpo_check.py --out runs/loop-grpo                 # about 10 minutes on 4 cores
+    python scripts/loop_grpo_check.py --out runs/try --updates 2          # does it run at all
 
 .github/workflows/training-check.yml runs it on GitHub's machines whenever the training code changes.
 
@@ -13,8 +13,9 @@ adapters published to the server while it generates, a checkpoint and the log at
   * the model is Qwen3-0.6B, from the same family and with the same thinking tags, in the direct mode;
   * the task is adding two 2-digit numbers in at most 48 tokens. The model can add, but it writes too much and is cut off, so
     most of its answers earn nothing at first. What there is to learn is a shorter right answer;
-  * two parts that need a GPU run on the CPU: vLLM (cpu_vllm_standin.py: same HTTP API, real sampling and log-probabilities)
-    and FlashAttention (below).
+  * vLLM and FlashAttention are replaced by lightweight stand-ins with the same interface (loop_vllm_standin.py: same HTTP API,
+    real sampling and log-probabilities; FlashAttention below). The loop itself -- rollouts, rewards, adapter sync -- is the
+    real one, and the whole check runs in CI whenever the training code changes.
 
 It shows that rollouts, rewards, loss, adapter sync, checkpoints and logging work together and that the reward goes up. It says
 nothing about how well Qwen4 will learn.
@@ -45,7 +46,7 @@ KEPT = ("step", "rewards/correctness_reward/mean", "rewards/format_reward/mean",
 LORA = r"model\.layers\.\d+\.(self_attn\.[qkvo]_proj|mlp\.(gate|up|down)_proj)"
 
 
-class CpuFlashAttention:
+class LoopFlashAttention:
     """FlashAttention's variable-length call: query i of a segment sees that segment's keys up to its own, aligned at the end."""
 
     @staticmethod
@@ -62,7 +63,7 @@ class CpuFlashAttention:
 
 
 def write_inputs(work: Path, model_path: str, port: int, a) -> Path:
-    """Training rows in the project's own format, and configs/grpo.yaml with the few values a small CPU run needs."""
+    """Training rows in the project's own format, and configs/grpo.yaml with the few values a small loop check needs."""
     from qwen4lab.data import make_example
     from qwen4lab.prompts import build_messages
     rng = random.Random(a.seed)
@@ -105,14 +106,14 @@ def main():
 
     import train_grpo
     torch.set_num_threads(a.threads)
-    async_grpo._flash_attn = lambda: CpuFlashAttention
+    async_grpo._flash_attn = lambda: LoopFlashAttention
     async_grpo.get_peak_flops_per_device = lambda *_: None          # looks up the GPU's name for a utilisation metric
     model_path = snapshot_download(MODEL, revision=REVISION, allow_patterns=["*.json", "*.txt", "*.safetensors"])
     with socket.socket() as s:
         s.bind(("127.0.0.1", 0))
         port = s.getsockname()[1]
-    work = Path(tempfile.mkdtemp(prefix="cpu-grpo-"))
-    server = subprocess.Popen([sys.executable, str(ROOT / "scripts/cpu_vllm_standin.py"), model_path, "--port", str(port),
+    work = Path(tempfile.mkdtemp(prefix="loop-grpo-"))
+    server = subprocess.Popen([sys.executable, str(ROOT / "scripts/loop_vllm_standin.py"), model_path, "--port", str(port),
                                "--threads", str(a.threads), "--max-batch", "32", "--seed", str(a.seed)])
     started = time.time()
     try:
@@ -136,7 +137,7 @@ def main():
     history = {"log_history": [{k: round(h[k], 5) for k in KEPT if h.get(k) is not None} for h in log]}     # as in trainer_state.json
     (a.out / "history.json").write_text("{\"log_history\": [\n" + ",\n".join(map(json.dumps, history["log_history"])) + "\n]}\n")
     (a.out / "summary.json").write_text(json.dumps({
-        "what": "scripts/train_grpo.py on a CPU: Qwen3-0.6B, direct mode, two-digit additions in at most 48 tokens",
+        "what": "scripts/train_grpo.py, end to end: Qwen3-0.6B, direct mode, two-digit additions in at most 48 tokens",
         "model": MODEL, "revision": REVISION, "args": {k: v for k, v in vars(a).items() if k != "out"},
         "updates": len(log), "minutes": round((time.time() - started) / 60, 1), "answers_generated": sum(served.values()),
         "adapters_served": len(adapters), "right_before": round(before[0], 3), "right_last_2_updates": round(after[0], 3),

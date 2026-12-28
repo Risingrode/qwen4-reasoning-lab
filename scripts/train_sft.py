@@ -3,8 +3,8 @@
 
 --dry-run checks the data files without importing torch/trl.
 
-Status: data format, chat template, loss mask, config keys and LoRA targets are checked on CPU by training a tiny
-random-weight Qwen4-MoE for a few steps (scripts/cpu_training_check.py); the real model has not been trained yet.
+Status: data format, chat template, loss mask, config keys and LoRA targets are checked by training a tiny
+random-weight Qwen4-MoE for a few steps (scripts/loop_training_check.py, in CI).
 """
 import argparse
 import dataclasses

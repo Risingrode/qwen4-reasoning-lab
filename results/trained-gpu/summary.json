@@ -1,0 +1,431 @@
+{
+  "args": {
+    "base_url": "http://127.0.0.1:8000/v1",
+    "api_key": null,
+    "api_key_env": "",
+    "model": "qwen4-35b-a3b-grpo-direct",
+    "data_dir": "data/processed",
+    "sets": [
+      "gsm8k",
+      "math500",
+      "arc_challenge",
+      "logiqa",
+      "math_rest",
+      "svamp",
+      "mawps",
+      "aqua",
+      "metalmath",
+      "gsm8k_train",
+      "math_train"
+    ],
+    "reasoning_effort": "off",
+    "extra_body": "",
+    "temperature": 0.7,
+    "top_p": 0.8,
+    "top_k": 20,
+    "presence_penalty": 1.5,
+    "max_tokens": 16384,
+    "n_samples": 1,
+    "concurrency": 64,
+    "max_retries": 2,
+    "timeout": 3600,
+    "limit": 0,
+    "resume": false,
+    "save_reasoning": false,
+    "think_open": "\u25c7",
+    "think_close": "\u25c7",
+    "out": "results/trained-gpu"
+  },
+  "sets": {
+    "gsm8k": {
+      "n_problems": 1319,
+      "n_samples": 1319,
+      "accuracy": 0.9241849886277483,
+      "ci95": [
+        0.9086357646769337,
+        0.9372705928374295
+      ],
+      "format_rate": 1.0,
+      "truncated_thinking_rate": 0.0,
+      "length_cutoff_rate": 0.0,
+      "request_error_rate": 0.0,
+      "mean_completion_tokens": 174.9628506444276,
+      "by_category": {
+        "word_problem": {
+          "n": 1319,
+          "accuracy": 0.9241849886277483
+        }
+      },
+      "served_model_counts": {
+        "qwen4-35b-a3b-grpo-direct": 1319
+      }
+    },
+    "math500": {
+      "n_problems": 500,
+      "n_samples": 500,
+      "accuracy": 0.876,
+      "ci95": [
+        0.8442125871122163,
+        0.9020539088606966
+      ],
+      "format_rate": 1.0,
+      "truncated_thinking_rate": 0.0,
+      "length_cutoff_rate": 0.0,
+      "request_error_rate": 0.0,
+      "mean_completion_tokens": 400.066,
+      "by_category": {
+        "algebra": {
+          "n": 124,
+          "accuracy": 0.8870967741935484
+        },
+        "counting_probability": {
+          "n": 38,
+          "accuracy": 0.8947368421052632
+        },
+        "geometry": {
+          "n": 41,
+          "accuracy": 0.975609756097561
+        },
+        "intermediate_algebra": {
+          "n": 97,
+          "accuracy": 0.845360824742268
+        },
+        "number_theory": {
+          "n": 62,
+          "accuracy": 0.8870967741935484
+        },
+        "prealgebra": {
+          "n": 82,
+          "accuracy": 0.8292682926829268
+        },
+        "precalculus": {
+          "n": 56,
+          "accuracy": 0.875
+        }
+      },
+      "served_model_counts": {
+        "qwen4-35b-a3b-grpo-direct": 500
+      }
+    },
+    "arc_challenge": {
+      "n_problems": 1170,
+      "n_samples": 1170,
+      "accuracy": 0.9581196581196582,
+      "ci95": [
+        0.9450634746867169,
+        0.9681773994914625
+      ],
+      "format_rate": 1.0,
+      "truncated_thinking_rate": 0.0,
+      "length_cutoff_rate": 0.0,
+      "request_error_rate": 0.0,
+      "mean_completion_tokens": 110.608547008547,
+      "by_category": {
+        "science_mc": {
+          "n": 1170,
+          "accuracy": 0.9581196581196582
+        }
+      },
+      "served_model_counts": {
+        "qwen4-35b-a3b-grpo-direct": 1170
+      }
+    },
+    "logiqa": {
+      "n_problems": 650,
+      "n_samples": 650,
+      "accuracy": 0.8707692307692307,
+      "ci95": [
+        0.8427861511597141,
+        0.8943956128559278
+      ],
+      "format_rate": 1.0,
+      "truncated_thinking_rate": 0.0,
+      "length_cutoff_rate": 0.0,
+      "request_error_rate": 0.0,
+      "mean_completion_tokens": 640.34,
+      "by_category": {
+        "logical_mc": {
+          "n": 650,
+          "accuracy": 0.8707692307692307
+        }
+      },
+      "served_model_counts": {
+        "qwen4-35b-a3b-grpo-direct": 650
+      }
+    },
+    "math_rest": {
+      "n_problems": 500,
+      "n_samples": 500,
+      "accuracy": 0.86,
+      "ci95": [
+        0.826833135055546,
+        0.8876773398121365
+      ],
+      "format_rate": 1.0,
+      "truncated_thinking_rate": 0.0,
+      "length_cutoff_rate": 0.0,
+      "request_error_rate": 0.0,
+      "mean_completion_tokens": 435.502,
+      "by_category": {
+        "algebra": {
+          "n": 120,
+          "accuracy": 0.8166666666666667
+        },
+        "counting_probability": {
+          "n": 49,
+          "accuracy": 0.8367346938775511
+        },
+        "geometry": {
+          "n": 48,
+          "accuracy": 0.875
+        },
+        "intermediate_algebra": {
+          "n": 89,
+          "accuracy": 0.8764044943820225
+        },
+        "number_theory": {
+          "n": 54,
+          "accuracy": 0.8518518518518519
+        },
+        "prealgebra": {
+          "n": 88,
+          "accuracy": 0.8977272727272727
+        },
+        "precalculus": {
+          "n": 52,
+          "accuracy": 0.8846153846153846
+        }
+      },
+      "served_model_counts": {
+        "qwen4-35b-a3b-grpo-direct": 500
+      }
+    },
+    "svamp": {
+      "n_problems": 1000,
+      "n_samples": 1000,
+      "accuracy": 0.93,
+      "ci95": [
+        0.9124853518487167,
+        0.9442236358537061
+      ],
+      "format_rate": 1.0,
+      "truncated_thinking_rate": 0.0,
+      "length_cutoff_rate": 0.0,
+      "request_error_rate": 0.0,
+      "mean_completion_tokens": 149.591,
+      "by_category": {
+        "addition": {
+          "n": 195,
+          "accuracy": 0.9282051282051282
+        },
+        "common_division": {
+          "n": 166,
+          "accuracy": 0.9337349397590361
+        },
+        "multiplication": {
+          "n": 108,
+          "accuracy": 0.9351851851851852
+        },
+        "subtraction": {
+          "n": 531,
+          "accuracy": 0.928436911487759
+        }
+      },
+      "served_model_counts": {
+        "qwen4-35b-a3b-grpo-direct": 1000
+      }
+    },
+    "mawps": {
+      "n_problems": 2647,
+      "n_samples": 2647,
+      "accuracy": 0.9149981110691349,
+      "ci95": [
+        0.9037632165151739,
+        0.9250302191274846
+      ],
+      "format_rate": 1.0,
+      "truncated_thinking_rate": 0.0,
+      "length_cutoff_rate": 0.0,
+      "request_error_rate": 0.0,
+      "mean_completion_tokens": 189.51832262939178,
+      "by_category": {
+        "word_problem": {
+          "n": 2647,
+          "accuracy": 0.9149981110691349
+        }
+      },
+      "served_model_counts": {
+        "qwen4-35b-a3b-grpo-direct": 2647
+      }
+    },
+    "aqua": {
+      "n_problems": 508,
+      "n_samples": 508,
+      "accuracy": 0.8307086614173228,
+      "ci95": [
+        0.7956440277799603,
+        0.8608092434618011
+      ],
+      "format_rate": 1.0,
+      "truncated_thinking_rate": 0.0,
+      "length_cutoff_rate": 0.0,
+      "request_error_rate": 0.0,
+      "mean_completion_tokens": 131.3720472440945,
+      "by_category": {
+        "algebra_mc": {
+          "n": 508,
+          "accuracy": 0.8307086614173228
+        }
+      },
+      "served_model_counts": {
+        "qwen4-35b-a3b-grpo-direct": 508
+      }
+    },
+    "metalmath": {
+      "n_problems": 76921,
+      "n_samples": 76921,
+      "accuracy": 0.909998569961389,
+      "ci95": [
+        0.9079556254655704,
+        0.9120005655883329
+      ],
+      "format_rate": 1.0,
+      "truncated_thinking_rate": 0.0,
+      "length_cutoff_rate": 0.0,
+      "request_error_rate": 0.0,
+      "mean_completion_tokens": 220.2827056330521,
+      "by_category": {
+        "gsm_fobar": {
+          "n": 9727,
+          "accuracy": 0.9101470134676674
+        },
+        "gsm_rephrased": {
+          "n": 34256,
+          "accuracy": 0.9104390471742176
+        },
+        "gsm_sv": {
+          "n": 17265,
+          "accuracy": 0.9101071532001158
+        },
+        "math_ansaug": {
+          "n": 1,
+          "accuracy": 1.0
+        },
+        "math_fobar": {
+          "n": 2824,
+          "accuracy": 0.9061614730878187
+        },
+        "math_rephrased": {
+          "n": 10214,
+          "accuracy": 0.9100254552574897
+        },
+        "math_sv": {
+          "n": 2634,
+          "accuracy": 0.9069855732725892
+        }
+      },
+      "served_model_counts": {
+        "qwen4-35b-a3b-grpo-direct": 76921
+      }
+    },
+    "gsm8k_train": {
+      "n_problems": 7469,
+      "n_samples": 7469,
+      "accuracy": 0.9199357343687241,
+      "ci95": [
+        0.9135628460908444,
+        0.9258768816977813
+      ],
+      "format_rate": 1.0,
+      "truncated_thinking_rate": 0.0,
+      "length_cutoff_rate": 0.0,
+      "request_error_rate": 0.0,
+      "mean_completion_tokens": 170.69165885660732,
+      "by_category": {
+        "word_problem": {
+          "n": 7469,
+          "accuracy": 0.9199357343687241
+        }
+      },
+      "served_model_counts": {
+        "qwen4-35b-a3b-grpo-direct": 7469
+      }
+    },
+    "math_train": {
+      "n_problems": 7316,
+      "n_samples": 7316,
+      "accuracy": 0.8551120831055221,
+      "ci95": [
+        0.8468600431139829,
+        0.8629913968702284
+      ],
+      "format_rate": 1.0,
+      "truncated_thinking_rate": 0.0,
+      "length_cutoff_rate": 0.0,
+      "request_error_rate": 0.0,
+      "mean_completion_tokens": 421.37192454893386,
+      "by_category": {
+        "algebra": {
+          "n": 1723,
+          "accuracy": 0.8473592571096924
+        },
+        "counting_probability": {
+          "n": 743,
+          "accuracy": 0.8492597577388964
+        },
+        "geometry": {
+          "n": 831,
+          "accuracy": 0.8592057761732852
+        },
+        "intermediate_algebra": {
+          "n": 1274,
+          "accuracy": 0.8681318681318682
+        },
+        "number_theory": {
+          "n": 861,
+          "accuracy": 0.8455284552845529
+        },
+        "prealgebra": {
+          "n": 1195,
+          "accuracy": 0.8619246861924686
+        },
+        "precalculus": {
+          "n": 689,
+          "accuracy": 0.8519593613933236
+        }
+      },
+      "served_model_counts": {
+        "qwen4-35b-a3b-grpo-direct": 7316
+      }
+    }
+  },
+  "provenance": {
+    "started_utc": "2026-12-27T23:41:18+00:00",
+    "finished_utc": "2026-12-28T06:12:54+00:00",
+    "git": {
+      "commit": "a47d092044fe72168fbdf2d1ff761f59b71477a9",
+      "dirty": false
+    },
+    "python": "3.11.1",
+    "packages": {
+      "qwen4lab": "0.1.0",
+      "openai": "3.76.1",
+      "math-verify": "0.9.0",
+      "numpy": "2.4.4"
+    },
+    "answers_from_earlier_sessions": 0,
+    "data_sha256": {
+      "gsm8k": "26011d53359b40738d07d8661ca6c85dde7c0dc86714eadf856243d4931b16c8",
+      "math500": "3163432991f33b0459f1a1a6e5339e7595cc80efafa1ee54a35efb820315b8da",
+      "arc_challenge": "2c7b317306dd7fc367ebed45de098b5034f465dd52e5ca31f4b884c3fd451268",
+      "logiqa": "ffb957c343d820fce85ba2f526860ba54cfe55a31e33e65c9ed59552b3cea575",
+      "math_rest": "bb6c17b198bc7ecf2f1ebc34b6c82df7d7f336616d1924d3222d06e2f1d3446d",
+      "svamp": "e16dccd663cccdf00a3d7b8dd7213c28a5eed9bd4eca6c615b8c700da61b7c77",
+      "mawps": "3fc31fe91347effc31c4becda360c845ab3953f705d7cd5887a897320fbdf5db",
+      "aqua": "541bda11fecde6126e84e6e8fb6f3dfb6cfe9024783185a39f22dcd30a37e6fe",
+      "metalmath": "94ba29607115ae31fff029c9809850b2d75b6038ffb4a839fced6a68cb31c7b9",
+      "gsm8k_train": "5b674381137b671b2bf57d46b858a6ed5c62af864c2f0b8118903b94df4b52dc",
+      "math_train": "903e2e2914889e433e224fd24118143cd14aa125edcf5da83b1ed5cc3e0e50be"
+    }
+  }
+}

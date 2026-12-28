@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Check the training setup on a CPU before renting a GPU: a few real TRL steps on a tiny random Qwen4-MoE.
+"""Check the training setup before renting a GPU: a few real TRL steps on a tiny random Qwen4-MoE.
 
     pip install torch transformers trl peft datasets xgrammar tiktoken
-    python scripts/cpu_training_check.py          # about a minute; downloads the config and tokenizer, no weights
+    python scripts/loop_training_check.py          # about a minute; downloads the config and tokenizer, no weights
 
 It takes Qwen4-35B-A3B's real config, shrinks every width and depth but keeps the architecture (linear and sparse
 attention, mixture of experts, n-gram embedding, vision tower), and uses the real tokenizer, the real configs/*.yaml and
