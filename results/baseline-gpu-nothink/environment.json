@@ -1,0 +1,28 @@
+{
+  "gpus": [
+    {
+      "name": "NVIDIA A10",
+      "memory_mib": "23028",
+      "driver": "620.70.10"
+    }
+  ],
+  "gpu_count_visible": 1,
+  "gpu_used": "CUDA_VISIBLE_DEVICES=0",
+  "tensor_parallel": 1,
+  "platform": "local workstation, gpu=A10",
+  "cuda_driver_version": "620.70.10",
+  "model": "qwen4-35b-a3b-uncensored",
+  "reasoning_parser": null,
+  "kv_cache_flags": "-ctk q8_0 -ctv q8_0 (quantized KV cache)",
+  "max_model_len": 32768,
+  "serve_command": "llama-server -m Qwen4-35B-A3B-Uncensored-AD-IQ2_XS-00001-of-00002.gguf --host 127.0.0.1 --port 8080 -ngl 99 -c 524288 -np 4 -t 8 --flash-attn on -ctk q8_0 -ctv q8_0 --jinja --alias qwen4-35b-a3b-uncensored",
+  "packages": {
+    "llama.cpp": "built from source",
+    "openai": "3.76.1",
+    "math-verify": "0.9.0"
+  },
+  "eval_wall_seconds": 7450,
+  "completion_tokens_total": 1555799,
+  "completion_tokens_per_second": 208.8,
+  "lium_pod": null
+}

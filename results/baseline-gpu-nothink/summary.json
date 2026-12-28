@@ -1,0 +1,172 @@
+{
+  "args": {
+    "base_url": "http://127.0.0.1:8080/v1",
+    "api_key": null,
+    "api_key_env": "",
+    "model": "qwen4-35b-a3b-uncensored",
+    "data_dir": "data/processed",
+    "sets": [
+      "gsm8k",
+      "math500",
+      "arc_challenge",
+      "logiqa"
+    ],
+    "reasoning_effort": "off",
+    "extra_body": "",
+    "temperature": 0.7,
+    "top_p": 0.8,
+    "top_k": 20,
+    "presence_penalty": 1.5,
+    "max_tokens": 16384,
+    "n_samples": 1,
+    "concurrency": 16,
+    "max_retries": 2,
+    "timeout": 14400,
+    "limit": 0,
+    "resume": false,
+    "save_reasoning": false,
+    "think_open": "<think>",
+    "think_close": "</think>",
+    "out": "results/baseline-gpu-nothink"
+  },
+  "sets": {
+    "gsm8k": {
+      "n_problems": 1319,
+      "n_samples": 1319,
+      "accuracy": 0.8847611827141774,
+      "format_rate": 1.0,
+      "truncated_thinking_rate": 0.0,
+      "length_cutoff_rate": 0.0,
+      "request_error_rate": 0.0,
+      "mean_completion_tokens": 272.27217589082636,
+      "by_category": {
+        "word_problem": {
+          "n": 1319,
+          "accuracy": 0.8847611827141774
+        }
+      },
+      "ci95": [
+        0.8664005614478452,
+        0.9008871533663447
+      ],
+      "served_model_counts": {
+        "qwen4-35b-a3b-uncensored": 1319
+      }
+    },
+    "math500": {
+      "n_problems": 500,
+      "n_samples": 500,
+      "accuracy": 0.84,
+      "format_rate": 1.0,
+      "truncated_thinking_rate": 0.0,
+      "length_cutoff_rate": 0.0,
+      "request_error_rate": 0.0,
+      "mean_completion_tokens": 627.814,
+      "by_category": {
+        "algebra": {
+          "n": 124,
+          "accuracy": 0.8306451612903226
+        },
+        "counting_probability": {
+          "n": 38,
+          "accuracy": 0.8947368421052632
+        },
+        "geometry": {
+          "n": 41,
+          "accuracy": 0.7560975609756098
+        },
+        "intermediate_algebra": {
+          "n": 97,
+          "accuracy": 0.8144329896907216
+        },
+        "number_theory": {
+          "n": 62,
+          "accuracy": 0.8548387096774194
+        },
+        "prealgebra": {
+          "n": 82,
+          "accuracy": 0.8292682926829268
+        },
+        "precalculus": {
+          "n": 56,
+          "accuracy": 0.9285714285714286
+        }
+      },
+      "ci95": [
+        0.8052918208363085,
+        0.8695236276498359
+      ],
+      "served_model_counts": {
+        "qwen4-35b-a3b-uncensored": 500
+      }
+    },
+    "arc_challenge": {
+      "n_problems": 1172,
+      "n_samples": 1172,
+      "accuracy": 0.9402730375426621,
+      "format_rate": 1.0,
+      "truncated_thinking_rate": 0.0,
+      "length_cutoff_rate": 0.0,
+      "request_error_rate": 0.0,
+      "mean_completion_tokens": 175.7235494880546,
+      "by_category": {
+        "science_mc": {
+          "n": 1172,
+          "accuracy": 0.9402730375426621
+        }
+      },
+      "ci95": [
+        0.9252132999734335,
+        0.9524560424862554
+      ],
+      "served_model_counts": {
+        "qwen4-35b-a3b-uncensored": 1172
+      }
+    },
+    "logiqa": {
+      "n_problems": 651,
+      "n_samples": 651,
+      "accuracy": 0.82642089093702,
+      "format_rate": 1.0,
+      "truncated_thinking_rate": 0.0,
+      "length_cutoff_rate": 0.0,
+      "request_error_rate": 0.0,
+      "mean_completion_tokens": 1039.657450076805,
+      "by_category": {
+        "logical_mc": {
+          "n": 651,
+          "accuracy": 0.82642089093702
+        }
+      },
+      "ci95": [
+        0.7954341213413156,
+        0.8535779323019947
+      ],
+      "served_model_counts": {
+        "qwen4-35b-a3b-uncensored": 651
+      }
+    }
+  },
+  "provenance": {
+    "started_utc": "2026-12-28T07:48:05+00:00",
+    "finished_utc": "2026-12-28T09:52:15+00:00",
+    "git": {
+      "commit": "8611bd5d445c7d6e94f5a72090c98677f8e40822",
+      "dirty": false
+    },
+    "python": "3.11.1",
+    "packages": {
+      "qwen4lab": "0.1.0",
+      "openai": "3.76.1",
+      "math-verify": "0.9.0",
+      "numpy": "2.4.4"
+    },
+    "answers_from_earlier_sessions": 0,
+    "data_sha256": {
+      "gsm8k": "26011d53359b40738d07d8661ca6c85dde7c0dc86714eadf856243d4931b16c8",
+      "math500": "3163432991f33b0459f1a1a6e5339e7595cc80efafa1ee54a35efb820315b8da",
+      "arc_challenge": "450bb93786e95cb85b231331f4002b1d16d68ef0bbf5172344ddf17772ad7f20",
+      "logiqa": "e79365426744c053e5a9bb4ce43401810c3c99e357fe5a75c8f5e911849fbe54"
+    }
+  }
+}

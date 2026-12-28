@@ -7,7 +7,7 @@
 | [`gpu-a100-limit50/`](gpu-a100-limit50/RESULTS.md), [`gpu-a100-limit50-nothink/`](gpu-a100-limit50-nothink/RESULTS.md) | the untouched model on the first 50 problems of each benchmark, thinking and direct, FP8 checkpoint on one A100 (Thunder Compute) | done; 200 of 3,642 problems |
 | [`verifier-audit/`](verifier-audit/RESULTS.md) | the graders against 44,986 answers whose verdict is known | done |
 | [`data-audit/`](data-audit/summary.json) | what overlapped the test sets in 23,468 training rows, and the ids that were dropped | done |
-| `baseline-gpu/`, `baseline-gpu-nothink/` | the untouched model on all 3,642 problems, in both modes | needs its GPU run |
+| [`baseline-gpu/`](baseline-gpu/RESULTS.md), [`baseline-gpu-nothink/`](baseline-gpu-nothink/RESULTS.md) | the untouched model on all 3,642 problems, in both modes, GGUF IQ2_XS on one A10 (local workstation) | done; passes `verify_run.py` without `--allow-partial` |
 | `sft/`, `grpo/` | the two training arms and their comparison with the baseline | Gates 2 to 4 |
 
 Each run of `scripts/evaluate.py` writes one directory:
