@@ -98,7 +98,7 @@ TEST_SETS = {"GSM8K": 1319, "ARC-Challenge": 1172, "LogiQA": 651, "MATH-500": 50
 
 def resolution_table(flips=(0.04, 0.08, 0.15, 0.20, 0.30)) -> str:
     """Markdown: smallest gain, in points, found with 80% power, for each test set and for all of them pooled."""
-    sizes = {"**All four, pooled**": sum(TEST_SETS.values()), **TEST_SETS}
+    sizes = {"**All four, pooled**": sum(TEST_SETS.values()), "**The 100,000-problem suite**": 100000, **TEST_SETS}
     rows = ["| Problems whose verdict flips | " + " | ".join(f"{f:.0%}" for f in flips) + " |", "|:--|" + "--:|" * len(flips)]
     for name, n in sizes.items():
         rows.append(f"| {name} ({n:,}) | " + " | ".join(f"{100 * detectable_gain(n, f):.1f}" for f in flips) + " |")

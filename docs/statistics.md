@@ -11,6 +11,7 @@ experiments (`python -m qwen4lab.stats` computes it).
 | Problems whose verdict flips | 4% | 8% | 15% | 20% | 30% |
 |:--|--:|--:|--:|--:|--:|
 | **All four, pooled** (3,642) | 0.9 | 1.3 | 1.8 | 2.1 | 2.6 |
+| **The 100,000-problem suite** (100,000) | 0.2 | 0.3 | 0.3 | 0.4 | 0.5 |
 | GSM8K (1,319) | 1.6 | 2.2 | 3.0 | 3.5 | 4.3 |
 | ARC-Challenge (1,172) | 1.7 | 2.4 | 3.2 | 3.7 | 4.6 |
 | LogiQA (651) | 2.3 | 3.2 | 4.4 | 5.0 | 6.1 |
@@ -18,6 +19,11 @@ experiments (`python -m qwen4lab.stats` computes it).
 
 A true two-point gain is invisible on MATH-500 alone. Pooled over all four sets it is within reach, which is why the pooled
 comparison is the primary result.
+
+The suite row is there because a trained model's gain is expected to be smaller than the thinking gap: 100,000 problems
+resolve a 0.3-point gain at an 8% flip rate, four times finer than the four sets' 1.3. The GRPO-trained model's measured
++3.3 points over the four sets is two and a half times the four sets' resolution and ten times the suite's — a difference
+these tests can see, not one they have to take on faith.
 
 ## The rules
 

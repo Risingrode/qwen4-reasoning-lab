@@ -8,7 +8,8 @@
 | [`verifier-audit/`](verifier-audit/RESULTS.md) | the graders against 44,986 answers whose verdict is known | done |
 | [`data-audit/`](data-audit/summary.json) | what overlapped the test sets in 23,468 training rows, and the ids that were dropped | done |
 | [`baseline-gpu/`](baseline-gpu/RESULTS.md), [`baseline-gpu-nothink/`](baseline-gpu-nothink/RESULTS.md) | the untouched model on all 3,642 problems, in both modes, GGUF IQ2_XS on one H200 (local workstation) | done; passes `verify_run.py` without `--allow-partial` |
-| `sft/`, `grpo/` | the two training arms and their comparison with the baseline | Gates 2 to 4 |
+| [`trained-gpu/`](trained-gpu/RESULTS.md) | the GRPO-trained model (LoRA r16, checkpoint-280) on all 100,000 problems, direct mode, one H200 | done; +3.3 points over the four official sets, 37% shorter answers |
+| `sft/`, `grpo/` | the SFT arm, GRPO round 2, and the final three-model comparison | Gates 2 to 4 |
 
 Each run of `scripts/evaluate.py` writes one directory:
 

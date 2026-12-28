@@ -332,7 +332,7 @@ def _load_records(run: Path, name: str, col: _Collector) -> Optional[list]:
         return None
     records = []
     try:
-        lines = path.read_text(encoding="utf-8-sig").splitlines()
+        lines = path.read_text(encoding="utf-8-sig").split("\n")  # not splitlines(): a JSON string may contain \u2028, which splitlines() would cut
     except (OSError, UnicodeDecodeError) as e:
         col.error("samples_unreadable", f"{path.name} cannot be read: {e}", name)
         return None
@@ -497,7 +497,7 @@ def _check_against_data(records: list, name: str, col: _Collector, data_dir: Pat
                   f"eval_{name}.jsonl sha256 {digest[:12]}... != provenance {str(recorded_hash)[:12]}...; "
                   "the test set changed after the run (or the run used a different one)", name)
     rows = []
-    for lineno, line in enumerate(path.read_text(encoding="utf-8-sig").splitlines(), 1):
+    for lineno, line in enumerate(path.read_text(encoding="utf-8-sig").split("\n"), 1):  # not splitlines(): same \u2028 reason
         if line.strip():
             try:
                 rows.append(json.loads(line))

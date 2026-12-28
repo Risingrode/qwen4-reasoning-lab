@@ -26,6 +26,12 @@ already stands as gate-0 evidence that the pipeline works. The rule is fixed bef
 The [first run on the real model](../results/gpu-smoke/README.md) got 35 of 36 problems right in both modes, with answers of
 about the same length. That is far too little to apply the rule, but it makes case 3 a real possibility, so the plan has one.
 
+**Decided.** Thinking is +6.0 points ahead of direct answers over all 3,642 problems (95% CI +4.8 to +7.2,
+[THINKING_GAIN.md](../results/baseline-gpu/THINKING_GAIN.md)), well past the 3-point rule, so the direct mode is the training
+target. One round of GRPO on that target has since run
+([../results/trained-gpu/](../results/trained-gpu/RESULTS.md)): +3.3 points and 37% shorter answers. The SFT arm and GRPO
+round 2 need the compute requested in [compute_budget.md](compute_budget.md).
+
 ## Arms
 
 Both start from the untouched base model and adapt the same LoRA layers, so they differ only in the training signal.
@@ -73,7 +79,8 @@ A failed gate stops the spending instead of using up the remaining credit ([comp
   only sometimes, and a run ends by itself once nearly every group is dropped.
 * **Young software.** Qwen4 needs its own vLLM image, and the async GRPO trainer is new. Everything that can be checked without
   a GPU has been ([gate0_smoke_test.md](gate0_smoke_test.md)); the training loop has trained a small model
-  ([results](../results/grpo-loop/README.md)), but not Qwen4 yet.
+  ([results](../results/grpo-loop/README.md)), and one round of GRPO on Qwen4 has since run
+  ([results](../results/trained-gpu/RESULTS.md)).
 * **Dataset licences.** LogiQA states none, so its problems are never redistributed ([data/README.md](../data/README.md)).
 
 ## Changed since the first version

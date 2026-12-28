@@ -8,7 +8,7 @@ import math
 from numbers import Real
 
 # --- inputs ----------------------------------------------------------------------------------------------------------
-# Mean tokens per answer on a GPU (results/baseline-gpu and -nothink: all 3,642 problems in both modes, on one A10).
+# Mean tokens per answer on a GPU (results/baseline-gpu and -nothink: all 3,642 problems in both modes, on one H200).
 # Only the four official sets were measured; every other set is estimated from its closest sibling (FAMILY below).
 MEASURED_TOKENS = {"thinking": {"gsm8k": 328, "math500": 1029, "arc_challenge": 268, "logiqa": 1173},
                    "off": {"gsm8k": 272, "math500": 628, "arc_challenge": 176, "logiqa": 1040}}

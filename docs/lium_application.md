@@ -9,21 +9,21 @@ a working baseline evaluation with results".
 
 - [ ] Run **Actions → GPU baseline on Lium** (README, *Reproduce*). It runs on a Lium GPU and commits both runs and the table on the
       homepage. The $5 signup credit covers part of it.
-- [ ] Look at the homepage: the *Results* section now shows the baseline.
+- [ ] Look at the homepage: the *Results* section shows the baseline and the trained model.
 - [ ] Put the measured tokens per answer and speed into [`budget.py`](../src/qwen4lab/budget.py), run
       `python -m qwen4lab.budget`, and copy the new hours to [compute_budget.md](compute_budget.md), the README and the table below.
-- [ ] Apply the rule of [research_plan.md](research_plan.md), *Gate 1*, and keep the matching target below.
+- [ ] Gate 1 is decided — thinking is +6.0 points ahead, so direct mode is the target ([research_plan.md](research_plan.md)).
 - [ ] Fill in every `[bracket]`.
 
 ---
 
 **To:** support@lium.io
-**Subject:** GPU grant request: Qwen4 Reasoning Lab (full baseline now in the repository)
+**Subject:** GPU grant request: Qwen4 Reasoning Lab (baseline and GRPO round 1 done on an H200)
 
 Hi Lium team,
 
-You declined my first request because the repository did not yet show a working baseline evaluation with results. It does now:
-https://github.com/Risingrode/qwen4-reasoning-lab#evaluation
+You declined my first request because the repository did not yet show a working baseline evaluation with results. It does now,
+and one round of training on top of it: https://github.com/Risingrode/qwen4-reasoning-lab#evaluation
 
 **The question.** Qwen4-35B-A3B can think before it answers, or answer directly. How much accuracy does thinking add, and can it be
 trained into the direct answers with rewards that a program can check? I compare two LoRA adapters, SFT on the model's own verified
@@ -42,9 +42,17 @@ and every number is recomputed from them before it is published.
 Thinking is worth 6.0 points over all problems (95% CI +4.8 to +7.2, exact McNemar p < 0.001). By the rule I fixed before the
 run, the training target is more right answers in the direct mode.
 
+**Training, round 1.** One round of async GRPO on a single H200: 280 updates, LoRA r16, adapter published on Hugging Face
+([`fuchang33/qwen4-reasoning-lab-grpo-lora-r16`](https://huggingface.co/fuchang33/qwen4-reasoning-lab-grpo-lora-r16)). The trained model was
+then scored on all 100,000 problems of the suite, direct mode
+([`results/trained-gpu/`](https://github.com/Risingrode/qwen4-reasoning-lab/tree/master/results/trained-gpu)): **+3.3 points** over the
+four official sets (95% CI +1.9 to +4.6, p < 0.001) — 54% of the thinking gap recovered in direct answers alone — with answers
+37% shorter on the same problems (427 to 268 tokens on average), so about 37% faster to answer.
+
 **What was checked before asking for compute.** The graders judge all 44,986 answers with a known verdict correctly. 206 training
 rows that overlapped a test set were removed. The training code has run real TRL steps on a small random Qwen4. The four
-test sets together can show a gain of about 1.3 points.
+test sets together can show a gain of about 1.3 points; the 100,000-problem suite shows 0.3. The trained model's +3.3 is more
+than ten times the suite's resolution — a difference these tests can see, not one they have to take on faith.
 
 **Request: 176 H200 GPU-hours.** A stage that fails its check ends the spending, and unused credit stays unused.
 

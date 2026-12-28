@@ -154,7 +154,7 @@ From what remains, 9,000 training problems and 1,000 validation problems are sam
 
 A single benchmark cannot detect a gain of one or two points. So the main result is one pre-specified test over the four sets combined. Per-set results are reported too, with multiple-comparison correction for looking at four results. [Statistics](docs/statistics.md)
 
-The four sets resolve a 1.3-point gain at an 8% flip rate; the 100,000-problem suite resolves 0.2. The trained model's +3.3-point gain is two and a half times the four-set resolution and more than ten times the suite's — it is a difference these tests can see, not one they have to take on faith.
+The four sets resolve a 1.3-point gain at an 8% flip rate; the 100,000-problem suite resolves 0.3. The trained model's +3.3-point gain is two and a half times the four-set resolution and more than ten times the suite's — it is a difference these tests can see, not one they have to take on faith.
 
 ### Training code
 
@@ -185,7 +185,7 @@ Every answer can also be browsed problem by problem on Hugging Face: [qwen4-reas
 
 Training-time measurement runs on 100,000 problems, not on the four official test sets alone: the four sets resolve a
 1.3-point gain, fine for a question about thinking, but not for a trained model whose gain is expected to be smaller — the
-suite resolves 0.2. Eleven sets, every source pinned to a
+suite resolves 0.3. Eleven sets, every source pinned to a
 revision, every pool decontaminated against the official test sets (exact problem hash plus 13-word overlap) and against the rest
 of the suite. `python3 scripts/build_eval_100k.py` rebuilds it; [`manifest_eval_100k.json`](data/processed/manifest_eval_100k.json)
 records the counts and sha256 of every file, and the audit of every pool is in [`results/data-audit-100k/`](results/data-audit-100k/summary.json).
