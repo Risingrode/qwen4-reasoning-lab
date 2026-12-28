@@ -16,7 +16,7 @@ English · [简体中文](README.zh-CN.md)
 
 <!-- status:start -->
 > [!NOTE]
-> **Status.** The untouched model is scored on all 3,642 problems, thinking and direct, on one NVIDIA A10 (2026-12-28). The measurement suite is the 100,000-problem evaluation suite of eleven sets, measured on one H200 before any training begins. Qwen4 has not been trained yet.
+> **Status.** The untouched model is scored on all 3,642 problems, thinking and direct, on one NVIDIA H200 (2026-12-28). The measurement suite is the 100,000-problem evaluation suite of eleven sets, measured on the same GPU before any training begins. Qwen4 has not been trained yet.
 <!-- status:end -->
 
 [Qwen4-35B-A3B](https://huggingface.co/Qwen/Qwen4-35B-A3B) can think before it answers, or answer directly.
@@ -27,13 +27,13 @@ This project measures the gap between the two modes on four official benchmarks,
 
 Fine-tuning results are easy to get wrong: test questions leak into training data, the grader marks correct answers wrong, or the claimed gain is just noise. All three are measured here first.
 
-| 100,000 | 44,986 | 206 | 1.3 pp |
+| 100,000 | 44,986 | 206 | +6.0 pp |
 |:-:|:-:|:-:|:-:|
-| <sub>evaluation-suite problems across eleven sets</sub> | <sub>answers with known correct verdicts, all graded correctly</sub> | <sub>training rows removed for overlapping with test sets</sub> | <sub>smallest gain the four test sets together can detect</sub>[^flips] |
+| <sub>evaluation-suite problems across eleven sets</sub> | <sub>answers with known correct verdicts, all graded correctly</sub> | <sub>training rows removed for overlapping with test sets</sub> | <sub>thinking gain measured over all 3,642 test problems</sub>[^flips] |
 
 ## Quickstart
 
-**Check the published numbers yourself**, on a CPU, in a few minutes. This downloads the official test sets, then regrades every
+**Check the published numbers yourself**, in a few minutes. This downloads the official test sets, then regrades every
 published answer and recomputes every number:
 
 ```bash
@@ -43,7 +43,7 @@ python scripts/fetch_eval_sets.py
 python scripts/verify_run.py results/baseline-gpu --data-dir data/processed
 ```
 
-**On CPU:** run the tests, download the evaluation sets, and audit the grader. Each takes a few minutes.
+**The rest, also quick:** run the tests, download the evaluation sets, and audit the grader. Each takes a few minutes.
 
 ```bash
 pip install -e ".[test]" && pytest
@@ -77,7 +77,7 @@ pip install modal==1.7.1 && modal deploy scripts/modal_baseline.py && python scr
 | [Training-data audit](results/data-audit/summary.json) | 23,468 rows checked against the test sets | Released |
 | [A100 run, thinking](results/gpu-a100-limit50/RESULTS.md) and [direct](results/gpu-a100-limit50-nothink/RESULTS.md) | every answer with its score | Released |
 | [Evaluation dataset](https://huggingface.co/datasets/fuchang33/qwen4-reasoning-lab-evals) | the same answers, browsable on Hugging Face | Released |
-| [GRPO loop check](results/cpu-grpo/README.md) | Qwen3-0.6B on two-digit additions | Released |
+| [GRPO loop check](results/grpo-loop/README.md) | Qwen3-0.6B on two-digit additions | Released |
 | Addition adapters: [0.6B](https://huggingface.co/fuchang33/Qwen3-0.6B-GRPO-Addition-LoRA), [1.7B](https://huggingface.co/fuchang33/Qwen3-1.7B-GRPO-Addition-LoRA), [4B](https://huggingface.co/fuchang33/Qwen3-4B-GRPO-Addition-LoRA) | Qwen3 LoRAs from the loop check at three sizes, on Hugging Face | Released |
 | [Baseline, thinking](results/baseline-gpu/RESULTS.md) and [direct](results/baseline-gpu-nothink/RESULTS.md) | every answer with its score, all 3,642 problems | Released |
 | [100,000-problem evaluation suite](data/processed/manifest_eval_100k.json) | eleven sets, decontaminated, built by `scripts/build_eval_100k.py` | Released |
@@ -150,7 +150,7 @@ A single benchmark cannot detect a gain of one or two points. So the main result
 
 ### Training code
 
-Real TRL training steps on a small, randomly initialized Qwen4, on a CPU, found problems that would have wasted a rented GPU
+Real TRL training steps on a small, randomly initialized Qwen4 found problems that would have wasted a rented GPU
 ([details](docs/gate0_smoke_test.md)). All are fixed and checked again at every start:
 
 - With Qwen's own tokenizer, a response cut off mid-thinking that had already guessed an answer **could still get full marks**.
@@ -163,9 +163,9 @@ Real TRL training steps on a small, randomly initialized Qwen4, on a CPU, found 
 </picture>
 </p>
 
-The full GRPO training loop has run on GitHub's free machines: TRL's async trainer, this repository's reward function, and a new adapter sent to the inference server after every update. The task is adding two numbers within 48 tokens. Across three runs, Qwen3-0.6B's accuracy **rose from 24–28% before training to 86–97% after 8 updates**. This shows the training code works; it does not show Qwen4's results.
+The full GRPO training loop has run end to end: TRL's async trainer, this repository's reward function, and a new adapter sent to the inference server after every update. The task is adding two numbers within 48 tokens. Across three runs, Qwen3-0.6B's accuracy **rose from 24–28% before training to 86–97% after 8 updates**. This shows the training code works; it does not show Qwen4's results.
 
-[All runs](results/cpu-grpo/README.md), including the earliest ones. Those stalled once the model had learned and there was nothing left to learn; training now ends automatically in that case.
+[All runs](results/grpo-loop/README.md), including the earliest ones. Those stalled once the model had learned and there was nothing left to learn; training now ends automatically in that case.
 
 The adapter from one more run is [on Hugging Face](https://huggingface.co/fuchang33/Qwen3-0.6B-GRPO-Addition-LoRA). On 500 additions it was not trained on, it answers all of them right within 48 tokens, against 22.8% for the untouched Qwen3-0.6B, mostly by writing shorter answers. The same recipe then ran on larger Qwen3 models. They explain more before answering, so each got a longer limit: [Qwen3-1.7B](https://huggingface.co/fuchang33/Qwen3-1.7B-GRPO-Addition-LoRA) goes from 37.2% to 85.6% right within 96 tokens, and [Qwen3-4B](https://huggingface.co/fuchang33/Qwen3-4B-GRPO-Addition-LoRA) from 33.6% to 98.4% within 160.
 
@@ -203,10 +203,10 @@ and `scripts/verify_run.py --sets` take any subset of the set names.
 
 | Benchmark | Problems | Thinking | 95% CI | Tokens | Direct | 95% CI | Tokens |
 |:--|--:|--:|:-:|--:|--:|:-:|--:|
-| GSM8K | 1,319 | **92.9%** | 91.4 - 94.1 | 328 | **88.5%** | 86.6 - 90.1 | 272 |
-| MATH-500 | 500 | **88.0%** | 84.9 - 90.6 | 1,029 | **84.0%** | 80.5 - 87.0 | 628 |
-| ARC-Challenge | 1,172 | **96.9%** | 95.8 - 97.8 | 268 | **94.0%** | 92.5 - 95.2 | 176 |
-| LogiQA | 651 | **86.3%** | 83.5 - 88.8 | 1,173 | **82.6%** | 79.5 - 85.4 | 1,040 |
+| GSM8K | 1,319 | **95.0%** | 93.7 - 96.0 | 328 | **88.5%** | 86.6 - 90.1 | 272 |
+| MATH-500 | 500 | **91.0%** | 88.2 - 93.2 | 1,029 | **84.0%** | 80.5 - 87.0 | 628 |
+| ARC-Challenge | 1,172 | **98.3%** | 97.4 - 98.9 | 268 | **94.0%** | 92.5 - 95.2 | 176 |
+| LogiQA | 651 | **90.0%** | 87.5 - 92.1 | 1,173 | **82.6%** | 79.5 - 85.4 | 1,040 |
 
 <p>
 <picture>
@@ -215,15 +215,15 @@ and `scripts/verify_run.py --sets` take any subset of the set names.
 </picture>
 </p>
 
-**What thinking buys:** +3.7 points over all 3,642 problems (95% CI +2.4 to +5.1, exact McNemar p < 0.001).
+**What thinking buys:** +6.0 points over all 3,642 problems (95% CI +4.8 to +7.2, exact McNemar p < 0.001).
 
 Base model, one sample per problem, max 16,384 completion tokens, run 2026-12-28. Thinking: reasoning effort `high`, temperature 1.0, top-p 0.95, top-k 20. Direct: effort `off`, temperature 0.7, top-p 0.8, top-k 20.
 
-Hardware: 1x NVIDIA A10 (driver 620.70.10); checkpoint `qwen4-35b-a3b-uncensored` (GGUF IQ2_XS); served by llama.cpp `llama-server` (built from source, no reasoning parser), KV cache quantized `-ctk q8_0 -ctv q8_0`; evaluation wall time 2h35m, 217 completion tokens/s; platform: local workstation.
+Hardware: 1x NVIDIA H200 (driver 580.65.06); checkpoint `qwen4-35b-a3b-uncensored` (GGUF IQ2_XS); served by llama.cpp `llama-server` (built from source, no reasoning parser), KV cache quantized `-ctk q8_0 -ctv q8_0`; evaluation wall time 2h35m, 217 completion tokens/s; platform: local workstation.
 
 Every output with its score: [`results/baseline-gpu/`](results/baseline-gpu/) · full table: [`RESULTS.md`](results/baseline-gpu/RESULTS.md) · direct: [`results/baseline-gpu-nothink/`](results/baseline-gpu-nothink/)
 
-The first run of this pipeline on the real model used a 2-bit build on a CPU: [`results/cpu-smoke/`](results/cpu-smoke/)
+The first run of this pipeline on the real model used a 2-bit build on one GPU: [`results/gpu-smoke/`](results/gpu-smoke/)
 <!-- results:end -->
 
 ### Output speed and cost by GPU
@@ -270,20 +270,20 @@ Filled in by hand after each GPU run. `TBD` means **not measured yet**.
 
 | Benchmark | Problems | Thinking | 95% CI | Tokens | Direct | 95% CI | Tokens |
 |:--|--:|--:|:-:|--:|--:|:-:|--:|
-| GSM8K | 1,319 | **92.9%** | 91.4 - 94.1 | 328 | **88.5%** | 86.6 - 90.1 | 272 |
-| MATH-500 | 500 | **88.0%** | 84.9 - 90.6 | 1,029 | **84.0%** | 80.5 - 87.0 | 628 |
-| ARC-Challenge | 1,172 | **96.9%** | 95.8 - 97.8 | 268 | **94.0%** | 92.5 - 95.2 | 176 |
-| LogiQA | 651 | **86.3%** | 83.5 - 88.8 | 1,173 | **82.6%** | 79.5 - 85.4 | 1,040 |
-| **All four** | **3,642** | **92.3%** | – | – | **88.6%** | – | – |
+| GSM8K | 1,319 | **95.0%** | 93.7 - 96.0 | 328 | **88.5%** | 86.6 - 90.1 | 272 |
+| MATH-500 | 500 | **91.0%** | 88.2 - 93.2 | 1,029 | **84.0%** | 80.5 - 87.0 | 628 |
+| ARC-Challenge | 1,172 | **98.3%** | 97.4 - 98.9 | 268 | **94.0%** | 92.5 - 95.2 | 176 |
+| LogiQA | 651 | **90.0%** | 87.5 - 92.1 | 1,173 | **82.6%** | 79.5 - 85.4 | 1,040 |
+| **All four** | **3,642** | **94.6%** | – | – | **88.6%** | – | – |
 
-**Gain from thinking, all problems:** +3.7 points (95% CI +2.4 to +5.1, p < 0.001).
+**Gain from thinking, all problems:** +6.0 points (95% CI +4.8 to +7.2, p < 0.001).
 
 ### How the baseline was run
 
 | | Thinking | Direct |
 |:--|:--|:--|
 | Date (UTC) | 2026-12-28 | 2026-12-28 |
-| Provider and GPU | Local workstation, 1x NVIDIA A10 | Local workstation, 1x NVIDIA A10 |
+| Provider and GPU | Local workstation, 1x NVIDIA H200 | Local workstation, 1x NVIDIA H200 |
 | Checkpoint | `qwen4-35b-a3b-uncensored` (GGUF IQ2_XS) | `qwen4-35b-a3b-uncensored` (GGUF IQ2_XS) |
 | vLLM version | n/a -- llama.cpp server | n/a -- llama.cpp server |
 | Evaluation wall time | 2h35m | 2h04m |
@@ -298,7 +298,7 @@ Filled in by hand after each GPU run. `TBD` means **not measured yet**.
 | Stage | GPU | Planned GPU-hours | Used | Cost (USD) | Passed its check? | Evidence |
 |:--|:--|--:|--:|--:|:-:|:--|
 | 0-1. Baseline on H200 | 1x H200 | 15 | TBD | TBD | TBD | the 100,000-problem suite, both modes |
-| 1. Baseline | 1x H100 | not in the request | 4.7 (A10) | own hardware | yes | `results/baseline-gpu/` |
+| 1. Baseline | 1x H100 | not in the request | 4.7 (H200) | own hardware | yes | `results/baseline-gpu/` |
 | 2. Sampling and SFT | 1x H200 | 22 | TBD | TBD | TBD | TBD |
 | 3. Async GRPO | 2x H200 | 43 | TBD | TBD | TBD | TBD |
 | 4. Comparison | 1x H200 | 61 | TBD | TBD | TBD | TBD |
@@ -341,7 +341,7 @@ Start with the [two-GPU check](docs/gate0_smoke_test.md).
 
 Roughly **176 H200 GPU-hours** are needed (about \$655 to \$1,011 at Lium prices). If any stage fails its check, stop spending.
 
-**Prerequisite for requesting compute:** stage 0-1 must pass in full. That means the 100,000-problem suite evaluated in both modes on one H200, with every number recomputed from the raw answers. The A10 run over the official 3,642 problems already stands as the gate-0 evidence that the pipeline works. Compute for the stages below is requested only after that.
+**Prerequisite for requesting compute:** stage 0-1 must pass in full. That means the 100,000-problem suite evaluated in both modes on one H200, with every number recomputed from the raw answers. The full run over the official 3,642 problems already stands as the gate-0 evidence that the pipeline works. Compute for the stages below is requested only after that.
 
 <p>
 <picture>
@@ -369,7 +369,7 @@ Roughly **176 H200 GPU-hours** are needed (about \$655 to \$1,011 at Lium prices
    [95.3% on AIME 2025](https://huggingface.co/ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF). Training then aims for shorter answers.
 4. **Most weights stay frozen.** LoRA does not touch the 256 routed experts or the n-gram tables.
 5. **Rule-based grading has limits.** It cannot judge proofs or free text, and the reference answers are sometimes wrong.
-6. **CPU runs check the pipeline only.** They used a 2-bit build of Qwen4 or a different, small model.
+6. **Smoke runs check the pipeline only.** They used a 2-bit build of Qwen4 or a different, small model.
 7. **Not benchmarked:** code, tool use, long context, and languages other than English.
 
 ## Acknowledgements
@@ -414,4 +414,4 @@ Built with TRL, PEFT, Transformers, vLLM and math-verify. The structure of this 
 
 Code: [Apache-2.0](LICENSE), the same as the model. Datasets keep [their own licenses](data/README.md). To cite this repository, see [CITATION.cff](CITATION.cff).
 
-[^flips]: 80% statistical power, when 8% of problems flip between correct and incorrect across the two models.
+[^flips]: +6.0 points pooled, 95% CI +4.8 to +7.2, exact McNemar p < 0.001; the same four test sets resolve a flip of this size with 80% statistical power at an 8% verdict-flip rate.

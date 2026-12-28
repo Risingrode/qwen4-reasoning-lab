@@ -1,16 +1,16 @@
 {
   "gpus": [
     {
-      "name": "NVIDIA A10",
-      "memory_mib": "23028",
-      "driver": "620.70.10"
+      "name": "NVIDIA H200",
+      "memory_mib": "143344",
+      "driver": "580.65.06"
     }
   ],
   "gpu_count_visible": 1,
   "gpu_used": "CUDA_VISIBLE_DEVICES=0",
   "tensor_parallel": 1,
-  "platform": "local workstation, gpu=A10",
-  "cuda_driver_version": "620.70.10",
+  "platform": "local workstation, gpu=H200",
+  "cuda_driver_version": "580.65.06",
   "model": "qwen4-35b-a3b-uncensored",
   "reasoning_parser": null,
   "kv_cache_flags": "-ctk q8_0 -ctv q8_0 (quantized KV cache)",

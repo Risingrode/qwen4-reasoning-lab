@@ -3,7 +3,7 @@
 
     python scripts/make_figures.py             # writes assets/figures/*.svg
 
-answers     every answer in results/cpu-smoke and results/cpu-smoke-nothink: tokens written, right or wrong
+answers     every answer in results/gpu-smoke and results/gpu-smoke-nothink: tokens written, right or wrong
 resolution  smallest gain the test sets can show (qwen4lab.stats), pooled against each benchmark alone
 method      the four steps of the experiment
 """
@@ -17,7 +17,7 @@ from figure_style import NAMES, THEMES, pyplot, save, title
 from qwen4lab.stats import TEST_SETS, detectable_gain
 
 ROOT = Path(__file__).resolve().parents[1]
-MODES = (("thinking", "cpu-smoke"), ("direct", "cpu-smoke-nothink"))
+MODES = (("thinking", "gpu-smoke"), ("direct", "gpu-smoke-nothink"))
 
 
 def load(run: Path) -> dict[str, list[dict]]:
@@ -73,7 +73,7 @@ def draw_answers(runs: dict[str, dict[str, list[dict]]], c: dict, path: Path, pl
     ax.minorticks_off()
     ax.grid(axis="x", color=c["grid"], lw=0.8)
     ax.set_axisbelow(True)
-    title(fig, c, "One mark per answer", "Qwen4-35B-A3B, 2-bit build on a 4-core CPU. A pipeline check, not the baseline.",
+    title(fig, c, "One mark per answer", "Qwen4-35B-A3B, 2-bit build on one GPU. A pipeline check, not the baseline.",
           top=1 - 0.27 / height, below=1 - 0.54 / height)
     ax.scatter([], [], marker="o", s=52, color=c["blue"], label="right")
     ax.scatter([], [], marker="X", s=74, color=c["orange"], label="wrong")

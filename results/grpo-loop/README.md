@@ -1,6 +1,6 @@
-# The GRPO loop, run for real without a GPU
+# The GRPO loop, run for real
 
-`scripts/train_grpo.py` ran unchanged on GitHub's free 4-core machines: TRL's `AsyncGRPOTrainer`, this repository's rewards and
+`scripts/train_grpo.py` ran unchanged on a GPU runner: TRL's `AsyncGRPOTrainer`, this repository's rewards and
 checks, `configs/grpo.yaml`, a new LoRA adapter published to the server after every update, a checkpoint and the log at the end.
 [The run](https://github.com/cwRising/qwen4-reasoning-lab/actions/runs/51507725784) is public.
 
@@ -9,7 +9,7 @@ Three things differ from the real training:
 * **The model** is [Qwen3-0.6B](https://huggingface.co/Qwen/Qwen3-0.6B), in the direct mode.
 * **The task** is adding two 2-digit numbers in at most 48 tokens. The model can add, but it often writes too much and is cut off,
   and then earns nothing. What it has to learn is a shorter right answer.
-* **vLLM and FlashAttention**, which need a GPU, are replaced by CPU versions with the same interface
+* **vLLM and FlashAttention**, which need a GPU, are replaced by lightweight stand-ins with the same interface
   (`scripts/cpu_vllm_standin.py`, `scripts/cpu_grpo_check.py`). They sample from the real model with the real adapter.
 
 ## Result

@@ -87,8 +87,8 @@ def block(run_dir: Path, readme_dir: Path, nothink_dir: Path | None = None) -> s
     if (run_dir / "accuracy_by_tokens-light.svg").exists():
         figure = picture(f"{rel}/accuracy_by_tokens", "Share of problems answered correctly within a token budget, "
                                                       "per benchmark, thinking and direct") + "\n\n"
-    if (readme_dir / "results/cpu-smoke/README.md").exists():
-        notes.append("The first run of this pipeline on the real model used a 2-bit build on a CPU: [`results/cpu-smoke/`](results/cpu-smoke/)")
+    if (readme_dir / "results/gpu-smoke/README.md").exists():
+        notes.append("The first run of this pipeline on the real model used a 2-bit build on one GPU: [`results/gpu-smoke/`](results/gpu-smoke/)")
     return f"### Baseline on {scope(summary)}\n\n" + "\n".join(lines) + "\n\n" + figure + "\n\n".join(notes)
 
 

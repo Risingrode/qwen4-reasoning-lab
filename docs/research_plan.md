@@ -11,7 +11,7 @@ steps into the answer instead; we found no published measurement of what that co
 
 ## Gate 1 decides what is trained
 
-Gate 0-1 measures the 100,000-problem suite on one H200 in both modes; the A10 run over the official 3,642 problems
+Gate 0-1 measures the 100,000-problem suite on one H200 in both modes; the full run over the official 3,642 problems
 already stands as gate-0 evidence that the pipeline works. The rule is fixed before it runs:
 
 1. **Thinking is at least 3 points better**, pooled: the direct mode is trained to catch up. Recovering half of such a gap
@@ -23,7 +23,7 @@ already stands as gate-0 evidence that the pipeline works. The rule is fixed bef
    Accuracy at any length is reported next to it. The code is `--shorten` in `scripts/sample_rft.py`, then `--caps` in
    `select_checkpoint.py` and `compare_results.py`.
 
-The [first run on the real model](../results/cpu-smoke/README.md) got 35 of 36 problems right in both modes, with answers of
+The [first run on the real model](../results/gpu-smoke/README.md) got 35 of 36 problems right in both modes, with answers of
 about the same length. That is far too little to apply the rule, but it makes case 3 a real possibility, so the plan has one.
 
 ## Arms
@@ -69,11 +69,11 @@ A failed gate stops the spending instead of using up the remaining credit ([comp
 * **Longer answers.** GRPO in the direct mode may simply teach the model to think in its answer. That is why accuracy is always
   shown against tokens.
 * **Groups that teach nothing.** TRL drops a group when its 8 answers all earn the same, so each update needs more answers as the
-  model gets better. The first runs of the loop on a CPU ended up waiting for minutes. So GRPO gets the problems the model solves
+  model gets better. The first runs of the loop ended up waiting for minutes. So GRPO gets the problems the model solves
   only sometimes, and a run ends by itself once nearly every group is dropped.
 * **Young software.** Qwen4 needs its own vLLM image, and the async GRPO trainer is new. Everything that can be checked without
-  a GPU has been ([gate0_smoke_test.md](gate0_smoke_test.md)); the training loop has trained a small model on a CPU
-  ([results](../results/cpu-grpo/README.md)), but has not run on a GPU yet.
+  a GPU has been ([gate0_smoke_test.md](gate0_smoke_test.md)); the training loop has trained a small model
+  ([results](../results/grpo-loop/README.md)), but not Qwen4 yet.
 * **Dataset licences.** LogiQA states none, so its problems are never redistributed ([data/README.md](../data/README.md)).
 
 ## Changed since the first version

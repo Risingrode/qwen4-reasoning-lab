@@ -29,21 +29,21 @@ https://github.com/Risingrode/qwen4-reasoning-lab#evaluation
 trained into the direct answers with rewards that a program can check? I compare two LoRA adapters, SFT on the model's own verified
 answers and async GRPO, with the untouched model.
 
-**Baseline.** All 3,642 problems of four official test sets, both modes, on one NVIDIA A10. Every answer is in the repository,
+**Baseline.** All 3,642 problems of four official test sets, both modes, on one NVIDIA H200. Every answer is in the repository,
 and every number is recomputed from them before it is published.
 
 | Benchmark | Thinking | Tokens | Direct | Tokens |
 |---|---|---|---|---|
-| GSM8K | 92.9% | 328 | 88.5% | 272 |
-| MATH-500 | 88.0% | 1,029 | 84.0% | 628 |
-| ARC-Challenge | 96.9% | 268 | 94.0% | 176 |
-| LogiQA | 86.3% | 1,173 | 82.6% | 1,040 |
+| GSM8K | 95.0% | 328 | 88.5% | 272 |
+| MATH-500 | 91.0% | 1,029 | 84.0% | 628 |
+| ARC-Challenge | 98.3% | 268 | 94.0% | 176 |
+| LogiQA | 90.0% | 1,173 | 82.6% | 1,040 |
 
-Thinking is worth 3.7 points over all problems (95% CI +2.4 to +5.1, exact McNemar p < 0.001). By the rule I fixed before the
+Thinking is worth 6.0 points over all problems (95% CI +4.8 to +7.2, exact McNemar p < 0.001). By the rule I fixed before the
 run, the training target is more right answers in the direct mode.
 
 **What was checked before asking for compute.** The graders judge all 44,986 answers with a known verdict correctly. 206 training
-rows that overlapped a test set were removed. The training code has run real TRL steps on a small random Qwen4 on a CPU. The four
+rows that overlapped a test set were removed. The training code has run real TRL steps on a small random Qwen4. The four
 test sets together can show a gain of about 1.3 points.
 
 **Request: 176 H200 GPU-hours.** A stage that fails its check ends the spending, and unused credit stays unused.

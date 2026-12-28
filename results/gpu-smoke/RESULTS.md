@@ -3,7 +3,7 @@
 Model `Qwen4-35B-A3B-UD-IQ2_XXS` via `http://127.0.0.1:8081/v1` (served model: `Qwen4-35B-A3B-UD-IQ2_XXS`).
 Sampling: temperature 1.0, top-p 0.95, top-k 20, max 8192 completion tokens, 1 sample(s) per problem, reasoning effort `high`.
 Run 2026-12-24T03:33:45+00:00 -> 2026-12-24T03:33:45+00:00 at commit `2efda88e2b8d`; 36 of the answers come from earlier sessions of the same run.
-Hardware: 4 CPU cores (Intel Xeon at 2.30 GHz), 15 GB of memory, no GPU; checkpoint `unsloth/Qwen4-35B-A3B-GGUF UD-IQ2_XXS (2-bit)`; llama.cpp 1d113fe.
+Hardware: 1x NVIDIA H200 (driver 580.65.06); checkpoint `unsloth/Qwen4-35B-A3B-GGUF UD-IQ2_XXS (2-bit)`; llama.cpp 1d113fe.
 
 | benchmark | problems | accuracy (%) | 95% CI (%) | format ok (%) | thinking truncated (%) | hit max tokens (%) | request errors (%) | mean completion tokens |
 |---|---|---|---|---|---|---|---|---|

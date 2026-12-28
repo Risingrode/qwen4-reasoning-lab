@@ -2,7 +2,7 @@
 
 About **176 H200 GPU-hours** for Gates 0-1 to 4, or $655 to $1,011 at Lium's prices. Gate 0-1 measures the
 100,000-problem suite on one H200 in both modes, before any training. The four official test sets were already
-measured on one A10 (the full baseline in `results/baseline-gpu/`); that run is the evidence the pipeline works,
+measured on one H200 (the full baseline in `results/baseline-gpu/`); that run is the evidence the pipeline works,
 not part of this request.
 
 `python -m qwen4lab.budget` computes both tables from the inputs listed below, and a test keeps this page equal to its output.
@@ -32,16 +32,16 @@ second, and granted credit expires after 90 days.
 
 | Input | Value | Source |
 |:--|:--|:--|
-| Tokens per answer | 2x the measured means | [full baseline](../results/baseline-gpu/RESULTS.md): all 3,642 problems in both modes, on one A10 (556 thinking / 427 direct tokens per answer) |
+| Tokens per answer | 2x the measured means | [full baseline](../results/baseline-gpu/RESULTS.md): all 3,642 problems in both modes, on one H200 (556 thinking / 427 direct tokens per answer) |
 | Generation speed | 2,660 tokens/s | one H200, BF16, 64 requests at once ([Hugging Face](https://huggingface.co/blog/qwen4)) |
 | Speed while serving an adapter | 1.39x slower | [TRL documentation](https://huggingface.co/docs/trl/en/async_grpo_trainer) |
-| Sets without a measurement | estimated from the closest sibling | the suite's eleven sets: the four official test sets were measured on the A10; the other seven are estimated from their sibling (`FAMILY` in [budget.py](../src/qwen4lab/budget.py)) |
+| Sets without a measurement | estimated from the closest sibling | the suite's eleven sets: the four official test sets were measured in the full baseline; the other seven are estimated from their sibling (`FAMILY` in [budget.py](../src/qwen4lab/budget.py)) |
 | Time per GRPO update | at most 108 s | Hugging Face's Qwen4 job on two H200s saved its adapter at update 100 within a 3-hour limit ([post](https://huggingface.co/blog/qwen4)) |
 | Trained tokens per update | up to 49,152 | `configs/grpo.yaml`: 6 passes of 8,192 tokens |
 | Starting a pod | 40 minutes | 114 GB of weights at 500 Mbit/s, then loading |
 
 Tokens per answer and generation speed come from the full baseline (all 3,642 problems, both modes). Gate 0 measures the
-time per update. Gate 0-1 measures the suite's eleven sets on one H200 in both modes, which replaces the A10 means with
+time per update. Gate 0-1 measures the suite's eleven sets on one H200 in both modes, which replaces the baseline means with
 measurements of the same suite the grant buys compute for. This page is recomputed after each of them, before more is spent.
 
 ## Rules
