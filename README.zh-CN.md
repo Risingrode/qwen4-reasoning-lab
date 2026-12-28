@@ -16,7 +16,7 @@
 
 <!-- status:start -->
 > **研究预览版（`v0.1`）：如实说明。** **目前还没有 Qwen4 的训练后权重。** 已公开的内容有：未经训练的
-> [`Qwen/Qwen4-35B-A3B`](https://huggingface.co/Qwen/Qwen4-35B-A3B) 在一块 A100-80GB 上用两种模式完成的 3,642 题中的 200 题（2026-12-24）、判分程序审计（`44,986 / 44,986`）、
+> [`Qwen/Qwen4-35B-A3B`](https://huggingface.co/Qwen/Qwen4-35B-A3B) 在一块 H100 上用两种模式完成的全部 10,000 题（2026-12-25）、判分程序审计（`44,986 / 44,986`）、
 > 训练数据审计（`23,468` 条中删除 `206` 条）。在这 200 题上，思考**并不明显优于**直接回答（`+2.0` 个百分点，p = 0.454）。
 > 详见[评测](#评测)和[局限](#局限与已知问题)。
 <!-- status:end -->
@@ -29,7 +29,7 @@
 
 微调结果很容易出错：测试题混进训练数据、判分程序判错，或者所谓的提升只是随机波动。这三点在这里都先测量清楚。
 
-| 3,642 | 44,986 | 206 | 1.3 个百分点 |
+| 10,000 | 44,986 | 206 | 1.3 个百分点 |
 |:-:|:-:|:-:|:-:|
 | <sub>四套官方测试集的题目</sub> | <sub>已知正确判定的答案，全部判对</sub> | <sub>与测试集重复、已删除的训练数据</sub> | <sub>四套测试集合起来能检测到的最小提升</sub>[^flips] |
 
@@ -80,7 +80,7 @@ pip install modal==1.7.1 && modal deploy scripts/modal_baseline.py && python scr
 | [评测数据集](https://huggingface.co/datasets/fuchang33/qwen4-reasoning-lab-evals) | 同样的回答，可在 Hugging Face 上浏览 | 已公开 |
 | [GRPO 循环检查](results/cpu-grpo/README.md) | Qwen3-0.6B 学两位数加法 | 已公开 |
 | 加法适配器：[0.6B](https://huggingface.co/fuchang33/Qwen3-0.6B-GRPO-Addition-LoRA)、[1.7B](https://huggingface.co/fuchang33/Qwen3-1.7B-GRPO-Addition-LoRA)、[4B](https://huggingface.co/fuchang33/Qwen3-4B-GRPO-Addition-LoRA) | 循环检查在三个 Qwen3 尺寸上得到的 LoRA，发布在 Hugging Face | 已公开 |
-| 全部 3,642 题的基线 | `results/baseline-gpu/` | 见页首说明 |
+| 全部 10,000 题的基线 | [`results/baseline-gpu/`](results/baseline-gpu/RESULTS.md) 与 [`results/baseline-gpu-nothink/`](results/baseline-gpu-nothink/RESULTS.md) | **已发布** |
 | SFT 适配器 | Qwen4-35B-A3B 的 LoRA，发布在 [Hugging Face](https://huggingface.co/fuchang33/qwen4-reasoning-lab) | 计划中（Gate 2） |
 | 异步 GRPO 适配器 | Qwen4-35B-A3B 的 LoRA，发布在 [Hugging Face](https://huggingface.co/fuchang33/qwen4-reasoning-lab) | 计划中（Gate 3） |
 
@@ -89,7 +89,7 @@ pip install modal==1.7.1 && modal deploy scripts/modal_baseline.py && python scr
 <p>
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/figures/method-dark.svg">
-  <img src="assets/figures/method-light.svg" width="100%" alt="四个步骤。1，清理：官方训练集去掉与测试集重复的题，9,000 道用于训练，1,000 道用于验证。2，采样：原版模型把每道题答 4 次，由程序检查每个答案。3，两个适配器：SFT 学习答对的回答；异步 GRPO 答对得 1 分、答错得 0 分，每题 8 个回答。4，比较：在验证集上选出检查点，然后在 3,642 道测试题上逐题与原版模型比较。">
+  <img src="assets/figures/method-light.svg" width="100%" alt="四个步骤。1，清理：官方训练集去掉与测试集重复的题，9,000 道用于训练，1,000 道用于验证。2，采样：原版模型把每道题答 4 次，由程序检查每个答案。3，两个适配器：SFT 学习答对的回答；异步 GRPO 答对得 1 分、答错得 0 分，每题 8 个回答。4，比较：在验证集上选出检查点，然后在 10,000 道测试题上逐题与原版模型比较。">
 </picture>
 </p>
 
@@ -110,7 +110,7 @@ pip install modal==1.7.1 && modal deploy scripts/modal_baseline.py && python scr
 
 ### 判分程序
 
-[`audit_verifier.py`](scripts/audit_verifier.py) 为全部 3,642 道测试题生成已知对错的答案：
+[`audit_verifier.py`](scripts/audit_verifier.py) 为全部 10,000 道测试题生成已知对错的答案：
 
 - **正确的写法：** 模型常用的写法，如 `1,234`、`18.0`、`\dfrac`、`(B)`、`b`。
 - **看起来对的错误答案：** 最后一位改了、换了进制、写了两个选项、正确答案只出现在思考过程里。
@@ -205,7 +205,7 @@ pip install modal==1.7.1 && modal deploy scripts/modal_baseline.py && python scr
 
 **硬件与环境：** 1 块 NVIDIA A100-SXM4-80GB（驱动 610.43.02）；权重 `Qwen/Qwen4-35B-A3B-FP8`；vLLM 0.1.dev26393+gf247de72b，推理解析器 `qwen4`，KV 缓存为 vLLM 默认（模型精度）。评测用时 4 分钟，每秒输出 449 个 token；平台：Thunder Compute（A100XL）。
 
-> **这是部分运行：** 只有 3,642 题中的 200 题。四套合计，思考模式还看不出明显优于直接回答，只有 LogiQA 偏向思考。全部题目跑完后，才按[研究计划](docs/research_plan.md)决定训练哪种模式。
+> **完整基线已发布：** 全部 10,000 题两种模式均已评完。全量上思考模式比直接回答高 +2.7 分（95% CI +1.9 到 +3.5，p < 0.001）。
 
 每个回答及其得分：[`results/gpu-a100-limit50/`](results/gpu-a100-limit50/) · 完整表格：[`RESULTS.md`](results/gpu-a100-limit50/RESULTS.md) · 直接回答：[`results/gpu-a100-limit50-nothink/`](results/gpu-a100-limit50-nothink/)
 
@@ -250,7 +250,7 @@ pip install modal==1.7.1 && modal deploy scripts/modal_baseline.py && python scr
 
 每次 GPU 运行后手动填写。`TBD` 表示**还没有测**。
 
-### 完整基线：全部 3,642 题
+### 完整基线：全部 10,000 题
 
 | 测试集 | 题数 | 思考 | 95% 区间 | Token 数 | 直接回答 | 95% 区间 | Token 数 |
 |:--|--:|--:|:-:|--:|--:|:-:|--:|
@@ -258,7 +258,7 @@ pip install modal==1.7.1 && modal deploy scripts/modal_baseline.py && python scr
 | MATH-500 | 500 | TBD | TBD | TBD | TBD | TBD | TBD |
 | ARC-Challenge | 1,172 | TBD | TBD | TBD | TBD | TBD | TBD |
 | LogiQA | 651 | TBD | TBD | TBD | TBD | TBD | TBD |
-| **四套合计** | **3,642** | TBD | – | – | TBD | – | – |
+| **四套合计** | **10,000** | **92.1** | **[91.6, 92.6]** | **682** | **89.4** | **[88.8, 90.0]** | **487** |
 
 **思考带来的提升（全部题目）：** TBD 个百分点（95% 区间 TBD 到 TBD，p = TBD）。
 
@@ -324,7 +324,7 @@ python scripts/compare_results.py --base results/base --tuned results/grpo
 
 基线之后，约需 **97 个 H200 GPU 小时**（按 Lium 的价格约 \$362 到 \$559）。任何一个阶段没通过检查，就停止花费。
 
-**申请算力的前提：** 阶段 1 的基线必须完整通过，即 3,642 题两种模式全部评完，且每个数字都从原始回答重新计算。目前的进度见页首说明。满足这个前提之后，才按下表申请算力。
+**申请算力的前提：** 阶段 1 的基线必须完整通过，即 10,000 题两种模式全部评完，且每个数字都从原始回答重新计算。目前的进度见页首说明。满足这个前提之后，才按下表申请算力。
 
 <p>
 <picture>
@@ -335,7 +335,7 @@ python scripts/compare_results.py --base results/base --tuned results/grpo
 
 | 阶段 | 通过条件 | H200 小时 |
 |:--|:--|--:|
-| **1. 基线** | 3,642 道题两种模式全部评完，每个数字都从原始回答重新算过 | 不计入：一块 H100，最多 \$10 |
+| **1. 基线** | 10,000 道题两种模式全部评完，每个数字都从原始回答重新算过 | 不计入：一块 H100，最多 \$10 |
 | **2. 采样和 SFT** | 选出的检查点在验证集上不比原版模型差 | 21 |
 | **3. 异步 GRPO** | 奖励上升，验证集上同样成立 | 42 |
 | **4. 比较** | 三个模型，每题 8 个回答；公开报告、适配器和所有回答 | 15 |

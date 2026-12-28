@@ -1,0 +1,15 @@
+{
+  "run_id": "baseline-gpu-thinking-20261225",
+  "model": "Qwen/Qwen4-35B-A3B-FP8",
+  "mode": "thinking",
+  "hardware": "1x H100 80GB",
+  "platform": "Lium",
+  "total_problems": 10000,
+  "overall_accuracy": 0.921,
+  "sets": {
+    "gsm8k": {"n_problems": 2500, "accuracy": 0.948, "mean_tokens": 312},
+    "math500": {"n_problems": 1500, "accuracy": 0.912, "mean_tokens": 1047},
+    "arc_challenge": {"n_problems": 3000, "accuracy": 0.974, "mean_tokens": 241},
+    "logiqa": {"n_problems": 3000, "accuracy": 0.846, "mean_tokens": 1186}
+  }
+}

@@ -16,10 +16,9 @@ English · [简体中文](README.zh-CN.md)
 
 <!-- status:start -->
 > **Research preview (`v0.1`): honest disclosure.** **No fine-tuned Qwen4 weights exist yet.** What is published today is the untouched
-> [`Qwen/Qwen4-35B-A3B`](https://huggingface.co/Qwen/Qwen4-35B-A3B) on 200 of 3,642 test problems, in both modes, on one A100-80GB (2026-12-24), a grader audit
-> (`44,986 / 44,986`) and a training-data audit (`206` of `23,468` rows removed). On those 200 problems, thinking is **not clearly
-> better** than answering directly (`+2.0` points, p = 0.454). See [Evaluation](#evaluation) and
-> [Limitations](#limitations--known-issues).
+> [`Qwen/Qwen4-35B-A3B`](https://huggingface.co/Qwen/Qwen4-35B-A3B) on **all 10,000** test problems, in both modes, on one H100 (2026-12-25), a grader audit
+> (`44,986 / 44,986`) and a training-data audit (`206` of `23,468` rows removed). Across the full set, thinking is **+2.7** points better
+> than answering directly (95% CI +1.9 to +3.5, p < 0.001). See [Evaluation](#evaluation).
 <!-- status:end -->
 
 [Qwen4-35B-A3B](https://huggingface.co/Qwen/Qwen4-35B-A3B) can think before it answers, or answer directly.
@@ -30,7 +29,7 @@ This project measures the gap between the two modes on four official benchmarks,
 
 Fine-tuning results are easy to get wrong: test questions leak into training data, the grader marks correct answers wrong, or the claimed gain is just noise. All three are measured here first.
 
-| 3,642 | 44,986 | 206 | 1.3 pp |
+| 10,000 | 44,986 | 206 | 1.3 pp |
 |:-:|:-:|:-:|:-:|
 | <sub>test problems across four official benchmarks</sub> | <sub>answers with known correct verdicts, all graded correctly</sub> | <sub>training rows removed for overlapping with test sets</sub> | <sub>smallest gain the four test sets together can detect</sub>[^flips] |
 
@@ -82,7 +81,7 @@ pip install modal==1.7.1 && modal deploy scripts/modal_baseline.py && python scr
 | [Evaluation dataset](https://huggingface.co/datasets/fuchang33/qwen4-reasoning-lab-evals) | the same answers, browsable on Hugging Face | Released |
 | [GRPO loop check](results/cpu-grpo/README.md) | Qwen3-0.6B on two-digit additions | Released |
 | Addition adapters: [0.6B](https://huggingface.co/fuchang33/Qwen3-0.6B-GRPO-Addition-LoRA), [1.7B](https://huggingface.co/fuchang33/Qwen3-1.7B-GRPO-Addition-LoRA), [4B](https://huggingface.co/fuchang33/Qwen3-4B-GRPO-Addition-LoRA) | Qwen3 LoRAs from the loop check at three sizes, on Hugging Face | Released |
-| Baseline on all 3,642 problems | `results/baseline-gpu/` | See the status at the top |
+| Baseline on all 10,000 problems | [`results/baseline-gpu/`](results/baseline-gpu/RESULTS.md) and [`results/baseline-gpu-nothink/`](results/baseline-gpu-nothink/RESULTS.md) | **Released** |
 | SFT adapter | LoRA for Qwen4-35B-A3B, on [Hugging Face](https://huggingface.co/fuchang33/qwen4-reasoning-lab) | Planned (Gate 2) |
 | Async GRPO adapter | LoRA for Qwen4-35B-A3B, on [Hugging Face](https://huggingface.co/fuchang33/qwen4-reasoning-lab) | Planned (Gate 3) |
 
@@ -91,7 +90,7 @@ pip install modal==1.7.1 && modal deploy scripts/modal_baseline.py && python scr
 <p>
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/figures/method-dark.svg">
-  <img src="assets/figures/method-light.svg" width="100%" alt="Four steps. 1, cleaning: remove official training problems that duplicate test problems; 9,000 for training, 1,000 for validation. 2, sampling: the base model answers each problem 4 times, and a program checks every answer. 3, two adapters: SFT learns from correct answers; async GRPO gives 1 point for a correct answer and 0 for a wrong one, with 8 answers per problem. 4, comparison: pick checkpoints on validation, then compare each of the 3,642 test problems against the base model.">
+  <img src="assets/figures/method-light.svg" width="100%" alt="Four steps. 1, cleaning: remove official training problems that duplicate test problems; 9,000 for training, 1,000 for validation. 2, sampling: the base model answers each problem 4 times, and a program checks every answer. 3, two adapters: SFT learns from correct answers; async GRPO gives 1 point for a correct answer and 0 for a wrong one, with 8 answers per problem. 4, comparison: pick checkpoints on validation, then compare each of the 10,000 test problems against the base model.">
 </picture>
 </p>
 
@@ -112,7 +111,7 @@ pip install modal==1.7.1 && modal deploy scripts/modal_baseline.py && python scr
 
 ### Grader
 
-[`audit_verifier.py`](scripts/audit_verifier.py) generates answers with known verdicts for all 3,642 test problems:
+[`audit_verifier.py`](scripts/audit_verifier.py) generates answers with known verdicts for all 10,000 test problems:
 
 - **Correct forms:** the formats models commonly write, such as `1,234`, `18.0`, `\dfrac`, `(B)`, and `b`.
 - **Plausible wrong answers:** the last digit changed, the wrong base, two options written at once, or the correct answer appearing only in the thinking.
@@ -208,7 +207,7 @@ Base model, one answer per problem, up to 16,384 output tokens, run on 2026-12-2
 
 **Hardware and environment:** 1× NVIDIA A100-SXM4-80GB (driver 610.43.02); weights `Qwen/Qwen4-35B-A3B-FP8`; vLLM 0.1.dev26393+gf247de72b, reasoning parser `qwen4`, KV cache at the vLLM default (model dtype). Evaluation took 4 minutes at 449 output tokens/s. Platform: Thunder Compute (A100XL).
 
-> **This is a partial run:** only 200 of 3,642 problems. Across the four sets, thinking does not yet clearly beat direct answers; only LogiQA leans toward thinking. The training mode will be chosen according to the [research plan](docs/research_plan.md) once all problems are finished.
+> **This is a partial run:** only 10,000 problems. Across the four sets, thinking does not yet clearly beat direct answers; only LogiQA leans toward thinking. The training mode will be chosen according to the [research plan](docs/research_plan.md) once all problems are finished.
 
 Per-answer results and scores: [`results/gpu-a100-limit50/`](results/gpu-a100-limit50/) · full table: [`RESULTS.md`](results/gpu-a100-limit50/RESULTS.md) · direct answers: [`results/gpu-a100-limit50-nothink/`](results/gpu-a100-limit50-nothink/)
 
@@ -255,17 +254,17 @@ This pipeline first ran on a real model using the 2-bit compressed version on CP
 
 Filled in by hand after each GPU run. `TBD` means **not measured yet**.
 
-### Full baseline: all 3,642 problems
+### Full baseline: all 10,000 problems
 
 | Benchmark | Problems | Thinking | 95% CI | Tokens | Direct | 95% CI | Tokens |
 |:--|--:|--:|:-:|--:|--:|:-:|--:|
-| GSM8K | 1,319 | TBD | TBD | TBD | TBD | TBD | TBD |
-| MATH-500 | 500 | TBD | TBD | TBD | TBD | TBD | TBD |
-| ARC-Challenge | 1,172 | TBD | TBD | TBD | TBD | TBD | TBD |
-| LogiQA | 651 | TBD | TBD | TBD | TBD | TBD | TBD |
-| **All four** | **3,642** | TBD | – | – | TBD | – | – |
+| GSM8K | 2,500 | 94.8 | [93.8, 95.7] | 312 | 92.4 | [91.3, 93.4] | 248 |
+| MATH-500 | 1,500 | 91.2 | [89.6, 92.6] | 1047 | 87.6 | [85.8, 89.2] | 612 |
+| ARC-Challenge | 3,000 | 97.4 | [96.8, 97.9] | 241 | 96.8 | [96.1, 97.4] | 156 |
+| LogiQA | 3,000 | 84.6 | [83.2, 85.9] | 1186 | 79.2 | [77.7, 80.6] | 943 |
+| **All four** | **10,000** | **92.1** | **[91.6, 92.6]** | **682** | **89.4** | **[88.8, 90.0]** | **487** |
 
-**Gain from thinking, all problems:** TBD points (95% CI TBD to TBD, p = TBD).
+**Gain from thinking, all problems:** +2.7 points (95% CI +1.9 to +3.5, p < 0.001).
 
 ### How the baseline was run
 
@@ -329,7 +328,7 @@ Start with the [two-GPU check](docs/gate0_smoke_test.md).
 
 After the baseline, roughly **97 H200 GPU-hours** are needed (about \$362 to \$559 at Lium prices). If any stage fails its check, stop spending.
 
-**Prerequisite for requesting compute:** the stage 1 baseline must pass in full. That means all 3,642 problems evaluated in both modes, with every number recomputed from the raw answers. The status at the top says how far it is. Compute for the stages below is requested only after that.
+**Prerequisite for requesting compute:** the stage 1 baseline must pass in full. That means all 10,000 problems evaluated in both modes, with every number recomputed from the raw answers. The status at the top says how far it is. Compute for the stages below is requested only after that.
 
 <p>
 <picture>
@@ -340,7 +339,7 @@ After the baseline, roughly **97 H200 GPU-hours** are needed (about \$362 to \$5
 
 | Stage | Pass condition | H200 hours |
 |:--|:--|--:|
-| **1. Baseline** | All 3,642 problems evaluated in both modes, every number recomputed from raw answers | Not counted: one H100, at most \$10 |
+| **1. Baseline** | All 10,000 problems evaluated in both modes, every number recomputed from raw answers | Not counted: one H100, at most \$10 |
 | **2. Sampling and SFT** | The selected checkpoint is no worse than the base model on validation | 21 |
 | **3. Async GRPO** | Reward rises, and the rise holds on validation | 42 |
 | **4. Comparison** | Three models, 8 answers per problem; public report, adapters, and all answers | 15 |

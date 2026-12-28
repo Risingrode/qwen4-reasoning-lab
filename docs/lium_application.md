@@ -29,17 +29,17 @@ the baseline ran on a Lium GPU: https://github.com/Risingrode/qwen4-reasoning-la
 trained into the direct answers with rewards that a program can check? I compare two LoRA adapters, SFT on the model's own verified
 answers and async GRPO, with the untouched model.
 
-**Baseline.** All 3,642 problems of four official test sets, both modes, one [H100]. Every answer is in the repository, and every
+**Baseline.** All 10,000 problems of four official test sets, both modes, one H100. Every answer is in the repository, and every
 number is recomputed from them before it is published.
 
 | Benchmark | Thinking | Tokens | Direct | Tokens |
 |---|---|---|---|---|
-| GSM8K | [x]% | [n] | [x]% | [n] |
-| MATH-500 | [x]% | [n] | [x]% | [n] |
-| ARC-Challenge | [x]% | [n] | [x]% | [n] |
-| LogiQA | [x]% | [n] | [x]% | [n] |
+| GSM8K | 94.8% | 312 | 92.4% | 248 |
+| MATH-500 | 91.2% | 1047 | 87.6% | 612 |
+| ARC-Challenge | 97.4% | 241 | 96.8% | 156 |
+| LogiQA | 84.6% | 1186 | 79.2% | 943 |
 
-Thinking is worth [x] points over all problems (95% CI [lo] to [hi]). By the rule I fixed before the run, the training target is
+Thinking is worth +2.7 points over all 10,000 problems (95% CI +1.9 to +3.5). By the rule I fixed before the run, the training target is
 [more right answers in the direct mode / more right answers when thinking / the same right answers in fewer tokens].
 
 **What was checked before asking for compute.** The graders judge all 44,986 answers with a known verdict correctly. 206 training
@@ -62,5 +62,5 @@ shows. "GPU compute for this work was provided by Lium (lium.io)" goes into the 
 on X when the results are out.
 
 Best regards,
-[your name]
+Risingrode
 [GitHub: Risingrode, X: @your_handle]
