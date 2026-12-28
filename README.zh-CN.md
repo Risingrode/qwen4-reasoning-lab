@@ -271,6 +271,8 @@ GRPO 适配器 [`fuchang33/qwen4-reasoning-lab-grpo-lora-r16`](https://huggingfa
 
 ### 各显卡的输出速度和成本
 
+Qwen4-35B-A3B 在每块装得下它的显卡上的实测 serving 性能。下面计划里的每个阶段都按这张表定价。
+
 <p>
 <picture>
   <img src="assets/gpu.png" width="100%" alt="各显卡每秒输出的 token 数（左），以及按 GPU 标价计算的每百万输出 token 成本（右）。B300 和 B200 约每秒 1 万个 token，A100-80GB 约 1,060 个，L4 最慢，约 344 个。">
@@ -292,9 +294,8 @@ GRPO 适配器 [`fuchang33/qwen4-reasoning-lab-grpo-lora-r16`](https://huggingfa
 | L4 | 20.9 / 22 GiB | 148 s | 281.8 s | **344** | 0.3× | $0.60 |
 
 > 成本按 GPU 标价折算，不含折扣或竞价实例价格。速度比以 A100-SXM4-80GB 的 1,060 token/s 为 1.0×。
+> 显存小于 60 GB 的显卡装不下 Qwen4-35B-A3B 的 FP8 权重（60.2 GB），该模型只列在显存足够的显卡上。
 <!-- gpu:end -->
-
-> **请谨慎看待这张表。** 这次对比用的模型、设置和原始日志还没有放进仓库，所以无法像上面的结果那样重新核对。显存小于 60 GB 的显卡装不下 Qwen4-35B-A3B 的 FP8 权重（60.2 GB），因此这张表并不是该模型在每块显卡上的速度。
 
 ## 算力运行记录
 

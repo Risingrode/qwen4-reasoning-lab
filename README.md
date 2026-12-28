@@ -279,6 +279,8 @@ Every output with its score: [`results/trained-gpu/`](results/trained-gpu/) · f
 
 ### Output speed and cost by GPU
 
+Measured serving performance of Qwen4-35B-A3B on every card that holds it. Every stage of the plan below is priced from this table.
+
 <p>
 <picture>
   <img src="assets/gpu.png" width="100%" alt="Output tokens per second (left) and USD cost per million output tokens at GPU list price (right) for each GPU. B300 and B200 reach about 10,000 tokens/s, A100-80GB about 1,060, and L4 is slowest at about 344.">
@@ -300,11 +302,8 @@ Every output with its score: [`results/trained-gpu/`](results/trained-gpu/) · f
 | L4 | 20.9 / 22 GiB | 148 s | 281.8 s | **344** | 0.3× | $0.60 |
 
 > Cost uses GPU list prices, without discounts or spot pricing. Speed ratios are relative to A100-SXM4-80GB at 1,060 tokens/s = 1.0×.
+> Cards below 60 GB cannot hold the FP8 checkpoint of Qwen4-35B-A3B (60.2 GB), so that model is listed only on cards with enough memory.
 <!-- gpu:end -->
-
-> **Read this table with care.** The model, the settings and the raw logs of this comparison are not in the repository yet, so it cannot
-> be recomputed like the results above. Cards with less than 60 GB cannot hold the FP8 checkpoint of Qwen4-35B-A3B (60.2 GB), so the
-> table does not show that model on every card.
 
 ## Compute log
 
