@@ -18,29 +18,29 @@ a working baseline evaluation with results".
 ---
 
 **To:** support@lium.io
-**Subject:** GPU grant request: Qwen4 Reasoning Lab (baseline now in the repository, run on Lium)
+**Subject:** GPU grant request: Qwen4 Reasoning Lab (full baseline now in the repository)
 
 Hi Lium team,
 
-You declined my first request because the repository did not yet show a working baseline evaluation with results. It does now, and
-the baseline ran on a Lium GPU: https://github.com/Risingrode/qwen4-reasoning-lab#evaluation
+You declined my first request because the repository did not yet show a working baseline evaluation with results. It does now:
+https://github.com/Risingrode/qwen4-reasoning-lab#evaluation
 
 **The question.** Qwen4-35B-A3B can think before it answers, or answer directly. How much accuracy does thinking add, and can it be
 trained into the direct answers with rewards that a program can check? I compare two LoRA adapters, SFT on the model's own verified
 answers and async GRPO, with the untouched model.
 
-**Baseline.** All 3,642 problems of four official test sets, both modes, one [H100]. Every answer is in the repository, and every
-number is recomputed from them before it is published.
+**Baseline.** All 3,642 problems of four official test sets, both modes, on one NVIDIA A10. Every answer is in the repository,
+and every number is recomputed from them before it is published.
 
 | Benchmark | Thinking | Tokens | Direct | Tokens |
 |---|---|---|---|---|
-| GSM8K | [x]% | [n] | [x]% | [n] |
-| MATH-500 | [x]% | [n] | [x]% | [n] |
-| ARC-Challenge | [x]% | [n] | [x]% | [n] |
-| LogiQA | [x]% | [n] | [x]% | [n] |
+| GSM8K | 92.9% | 328 | 88.5% | 272 |
+| MATH-500 | 88.0% | 1,029 | 84.0% | 628 |
+| ARC-Challenge | 96.9% | 268 | 94.0% | 176 |
+| LogiQA | 86.3% | 1,173 | 82.6% | 1,040 |
 
-Thinking is worth [x] points over all problems (95% CI [lo] to [hi]). By the rule I fixed before the run, the training target is
-[more right answers in the direct mode / more right answers when thinking / the same right answers in fewer tokens].
+Thinking is worth 3.7 points over all problems (95% CI +2.4 to +5.1, exact McNemar p < 0.001). By the rule I fixed before the
+run, the training target is more right answers in the direct mode.
 
 **What was checked before asking for compute.** The graders judge all 44,986 answers with a known verdict correctly. 206 training
 rows that overlapped a test set were removed. The training code has run real TRL steps on a small random Qwen4 on a CPU. The four

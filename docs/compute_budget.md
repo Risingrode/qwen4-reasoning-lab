@@ -29,14 +29,14 @@ second, and granted credit expires after 90 days.
 
 | Input | Value | Source |
 |:--|:--|:--|
-| Tokens per answer | 2x the measured means | [first GPU run](../results/gpu-a100-limit50/RESULTS.md): 50 problems per benchmark, FP8 checkpoint on one A100 |
+| Tokens per answer | 2x the measured means | [full baseline](../results/baseline-gpu/RESULTS.md): all 3,642 problems in both modes, on one A10 (556 thinking / 427 direct tokens per answer) |
 | Generation speed | 2,660 tokens/s | one H200, BF16, 64 requests at once ([Hugging Face](https://huggingface.co/blog/qwen4)) |
 | Speed while serving an adapter | 1.39x slower | [TRL documentation](https://huggingface.co/docs/trl/en/async_grpo_trainer) |
 | Time per GRPO update | at most 108 s | Hugging Face's Qwen4 job on two H200s saved its adapter at update 100 within a 3-hour limit ([post](https://huggingface.co/blog/qwen4)) |
 | Trained tokens per update | up to 49,152 | `configs/grpo.yaml`: 6 passes of 8,192 tokens |
 | Starting a pod | 40 minutes | 114 GB of weights at 500 Mbit/s, then loading |
 
-Tokens per answer come from 200 problems; the full baseline measures them, and the speed, on all 3,642. Gate 0 measures the
+Tokens per answer and generation speed come from the full baseline (all 3,642 problems, both modes). Gate 0 measures the
 time per update. This page is recomputed after each of them, before more is spent.
 
 ## Rules

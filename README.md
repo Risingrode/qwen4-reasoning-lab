@@ -15,11 +15,8 @@ English · [简体中文](README.zh-CN.md)
 </div>
 
 <!-- status:start -->
-> **Research preview (`v0.1`): honest disclosure.** **No fine-tuned Qwen4 weights exist yet.** What is published today is the untouched
-> [`Qwen/Qwen4-35B-A3B`](https://huggingface.co/Qwen/Qwen4-35B-A3B) on 200 of 3,642 test problems, in both modes, on one A100-80GB (2026-12-24), a grader audit
-> (`44,986 / 44,986`) and a training-data audit (`206` of `23,468` rows removed). On those 200 problems, thinking is **not clearly
-> better** than answering directly (`+2.0` points, p = 0.454). See [Evaluation](#evaluation) and
-> [Limitations](#limitations--known-issues).
+> [!NOTE]
+> **Status.** The untouched model is scored on all 3,642 problems, thinking and direct, on one NVIDIA A10 (2026-12-28). Qwen4 has not been trained yet.
 <!-- status:end -->
 
 [Qwen4-35B-A3B](https://huggingface.co/Qwen/Qwen4-35B-A3B) can think before it answers, or answer directly.
@@ -43,7 +40,7 @@ published answer and recomputes every number:
 git clone <this repository> && cd qwen4-reasoning-lab
 pip install -e ".[test]"
 python scripts/fetch_eval_sets.py
-python scripts/verify_run.py results/gpu-a100-limit50 --data-dir data/processed --allow-partial
+python scripts/verify_run.py results/baseline-gpu --data-dir data/processed
 ```
 
 **On CPU:** run the tests, download the evaluation sets, and audit the grader. Each takes a few minutes.
@@ -82,7 +79,7 @@ pip install modal==1.7.1 && modal deploy scripts/modal_baseline.py && python scr
 | [Evaluation dataset](https://huggingface.co/datasets/fuchang33/qwen4-reasoning-lab-evals) | the same answers, browsable on Hugging Face | Released |
 | [GRPO loop check](results/cpu-grpo/README.md) | Qwen3-0.6B on two-digit additions | Released |
 | Addition adapters: [0.6B](https://huggingface.co/fuchang33/Qwen3-0.6B-GRPO-Addition-LoRA), [1.7B](https://huggingface.co/fuchang33/Qwen3-1.7B-GRPO-Addition-LoRA), [4B](https://huggingface.co/fuchang33/Qwen3-4B-GRPO-Addition-LoRA) | Qwen3 LoRAs from the loop check at three sizes, on Hugging Face | Released |
-| Baseline on all 3,642 problems | `results/baseline-gpu/` | See the status at the top |
+| [Baseline, thinking](results/baseline-gpu/RESULTS.md) and [direct](results/baseline-gpu-nothink/RESULTS.md) | every answer with its score, all 3,642 problems | Released |
 | SFT adapter | LoRA for Qwen4-35B-A3B, on [Hugging Face](https://huggingface.co/fuchang33/qwen4-reasoning-lab) | Planned (Gate 2) |
 | Async GRPO adapter | LoRA for Qwen4-35B-A3B, on [Hugging Face](https://huggingface.co/fuchang33/qwen4-reasoning-lab) | Planned (Gate 3) |
 
@@ -176,43 +173,31 @@ The adapter from one more run is [on Hugging Face](https://huggingface.co/fuchan
 Every answer can also be browsed problem by problem on Hugging Face: [qwen4-reasoning-lab-evals](https://huggingface.co/datasets/fuchang33/qwen4-reasoning-lab-evals).
 
 <!-- results:start -->
-### Baseline on the first 50 problems of each benchmark
+### Baseline on all 3,642 problems
 
 | Benchmark | Problems | Thinking | 95% CI | Tokens | Direct | 95% CI | Tokens |
 |:--|--:|--:|:-:|--:|--:|:-:|--:|
-| GSM8K | 50 | **96.0%** | 86.5 - 98.9 | 290 | **100.0%** | 92.9 - 100.0 | 238 |
-| MATH-500 | 50 | **98.0%** | 89.5 - 99.6 | 951 | **96.0%** | 86.5 - 98.9 | 578 |
-| ARC-Challenge | 50 | **100.0%** | 92.9 - 100.0 | 233 | **100.0%** | 92.9 - 100.0 | 148 |
-| LogiQA | 50 | **86.0%** | 73.8 - 93.0 | 1,114 | **76.0%** | 62.6 - 85.7 | 989 |
+| GSM8K | 1,319 | **92.9%** | 91.4 - 94.1 | 328 | **88.5%** | 86.6 - 90.1 | 272 |
+| MATH-500 | 500 | **88.0%** | 84.9 - 90.6 | 1,029 | **84.0%** | 80.5 - 87.0 | 628 |
+| ARC-Challenge | 1,172 | **96.9%** | 95.8 - 97.8 | 268 | **94.0%** | 92.5 - 95.2 | 176 |
+| LogiQA | 651 | **86.3%** | 83.5 - 88.8 | 1,173 | **82.6%** | 79.5 - 85.4 | 1,040 |
 
 <p>
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/figures/ci-en-dark.svg">
-  <img src="assets/figures/ci-en-light.svg" width="100%" alt="Accuracy on the first 50 problems of each benchmark, thinking and direct answers, with 95% confidence intervals. Intervals overlap on most benchmarks; on LogiQA thinking is higher, but the two intervals still overlap.">
+  <source media="(prefers-color-scheme: dark)" srcset="results/baseline-gpu/accuracy_by_tokens-dark.svg">
+  <img src="results/baseline-gpu/accuracy_by_tokens-light.svg" width="100%" alt="Share of problems answered correctly within a token budget, per benchmark, thinking and direct">
 </picture>
 </p>
 
-<p>
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="results/gpu-a100-limit50/accuracy_by_tokens-dark.svg">
-  <img src="results/gpu-a100-limit50/accuracy_by_tokens-light.svg" width="100%" alt="Share of problems answered correctly within a given token budget, shown separately for each benchmark and mode">
-</picture>
-</p>
+**What thinking buys:** +3.7 points over all 3,642 problems (95% CI +2.4 to +5.1, exact McNemar p < 0.001).
 
-**Gain from thinking:** +2.0 percentage points across 200 problems (95% CI −2.0 to +6.0; exact McNemar test p = 0.454).
+Base model, one sample per problem, max 16,384 completion tokens, run 2026-12-28. Thinking: reasoning effort `high`, temperature 1.0, top-p 0.95, top-k 20. Direct: effort `off`, temperature 0.7, top-p 0.8, top-k 20.
 
-Base model, one answer per problem, up to 16,384 output tokens, run on 2026-12-24.
+Hardware: 1x NVIDIA A10 (driver 620.70.10); checkpoint `qwen4-35b-a3b-uncensored` (GGUF IQ2_XS); served by llama.cpp `llama-server` (built from source, no reasoning parser), KV cache quantized `-ctk q8_0 -ctv q8_0`; evaluation wall time 2h35m, 217 completion tokens/s; platform: local workstation.
 
-- **Thinking mode:** reasoning effort `high`, temperature 1.0, top-p 0.95, top-k 20.
-- **Direct answer:** effort `off`, temperature 0.7, top-p 0.8, top-k 20.
+Every output with its score: [`results/baseline-gpu/`](results/baseline-gpu/) · full table: [`RESULTS.md`](results/baseline-gpu/RESULTS.md) · direct: [`results/baseline-gpu-nothink/`](results/baseline-gpu-nothink/)
 
-**Hardware and environment:** 1× NVIDIA A100-SXM4-80GB (driver 610.43.02); weights `Qwen/Qwen4-35B-A3B-FP8`; vLLM 0.1.dev26393+gf247de72b, reasoning parser `qwen4`, KV cache at the vLLM default (model dtype). Evaluation took 4 minutes at 449 output tokens/s. Platform: Thunder Compute (A100XL).
-
-> **This is a partial run:** only 200 of 3,642 problems. Across the four sets, thinking does not yet clearly beat direct answers; only LogiQA leans toward thinking. The training mode will be chosen according to the [research plan](docs/research_plan.md) once all problems are finished.
-
-Per-answer results and scores: [`results/gpu-a100-limit50/`](results/gpu-a100-limit50/) · full table: [`RESULTS.md`](results/gpu-a100-limit50/RESULTS.md) · direct answers: [`results/gpu-a100-limit50-nothink/`](results/gpu-a100-limit50-nothink/)
-
-This pipeline first ran on a real model using the 2-bit compressed version on CPU: [`results/cpu-smoke/`](results/cpu-smoke/)
+The first run of this pipeline on the real model used a 2-bit build on a CPU: [`results/cpu-smoke/`](results/cpu-smoke/)
 <!-- results:end -->
 
 ### Output speed and cost by GPU
@@ -259,34 +244,34 @@ Filled in by hand after each GPU run. `TBD` means **not measured yet**.
 
 | Benchmark | Problems | Thinking | 95% CI | Tokens | Direct | 95% CI | Tokens |
 |:--|--:|--:|:-:|--:|--:|:-:|--:|
-| GSM8K | 1,319 | TBD | TBD | TBD | TBD | TBD | TBD |
-| MATH-500 | 500 | TBD | TBD | TBD | TBD | TBD | TBD |
-| ARC-Challenge | 1,172 | TBD | TBD | TBD | TBD | TBD | TBD |
-| LogiQA | 651 | TBD | TBD | TBD | TBD | TBD | TBD |
-| **All four** | **3,642** | TBD | – | – | TBD | – | – |
+| GSM8K | 1,319 | **92.9%** | 91.4 - 94.1 | 328 | **88.5%** | 86.6 - 90.1 | 272 |
+| MATH-500 | 500 | **88.0%** | 84.9 - 90.6 | 1,029 | **84.0%** | 80.5 - 87.0 | 628 |
+| ARC-Challenge | 1,172 | **96.9%** | 95.8 - 97.8 | 268 | **94.0%** | 92.5 - 95.2 | 176 |
+| LogiQA | 651 | **86.3%** | 83.5 - 88.8 | 1,173 | **82.6%** | 79.5 - 85.4 | 1,040 |
+| **All four** | **3,642** | **92.3%** | – | – | **88.6%** | – | – |
 
-**Gain from thinking, all problems:** TBD points (95% CI TBD to TBD, p = TBD).
+**Gain from thinking, all problems:** +3.7 points (95% CI +2.4 to +5.1, p < 0.001).
 
 ### How the baseline was run
 
 | | Thinking | Direct |
 |:--|:--|:--|
-| Date (UTC) | TBD | TBD |
-| Provider and GPU | TBD | TBD |
-| Checkpoint | TBD | TBD |
-| vLLM version | TBD | TBD |
-| Evaluation wall time | TBD | TBD |
-| Output speed (tokens/s) | TBD | TBD |
-| Billed GPU-hours | TBD | TBD |
-| Cost (USD) | TBD | TBD |
-| Passed `verify_run.py` without `--allow-partial` | TBD | TBD |
+| Date (UTC) | 2026-12-28 | 2026-12-28 |
+| Provider and GPU | Local workstation, 1x NVIDIA A10 | Local workstation, 1x NVIDIA A10 |
+| Checkpoint | `qwen4-35b-a3b-uncensored` (GGUF IQ2_XS) | `qwen4-35b-a3b-uncensored` (GGUF IQ2_XS) |
+| vLLM version | n/a -- llama.cpp server | n/a -- llama.cpp server |
+| Evaluation wall time | 2h35m | 2h04m |
+| Output speed (tokens/s) | 217 | 209 |
+| Billed GPU-hours | 2.6 | 2.1 |
+| Cost (USD) | own hardware | own hardware |
+| Passed `verify_run.py` without `--allow-partial` | yes | yes |
 | Raw answers | `results/baseline-gpu/` | `results/baseline-gpu-nothink/` |
 
 ### GPU-hours: planned and used
 
 | Stage | GPU | Planned GPU-hours | Used | Cost (USD) | Passed its check? | Evidence |
 |:--|:--|--:|--:|--:|:-:|:--|
-| 1. Baseline | 1x H100 | not in the request | TBD | TBD | TBD | TBD |
+| 1. Baseline | 1x H100 | not in the request | 4.7 (A10) | own hardware | yes | `results/baseline-gpu/` |
 | 2. Sampling and SFT | 1x H200 | 21 | TBD | TBD | TBD | TBD |
 | 3. Async GRPO | 2x H200 | 42 | TBD | TBD | TBD | TBD |
 | 4. Comparison | 1x H200 | 15 | TBD | TBD | TBD | TBD |

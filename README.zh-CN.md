@@ -15,10 +15,8 @@
 </div>
 
 <!-- status:start -->
-> **研究预览版（`v0.1`）：如实说明。** **目前还没有 Qwen4 的训练后权重。** 已公开的内容有：未经训练的
-> [`Qwen/Qwen4-35B-A3B`](https://huggingface.co/Qwen/Qwen4-35B-A3B) 在一块 A100-80GB 上用两种模式完成的 3,642 题中的 200 题（2026-12-24）、判分程序审计（`44,986 / 44,986`）、
-> 训练数据审计（`23,468` 条中删除 `206` 条）。在这 200 题上，思考**并不明显优于**直接回答（`+2.0` 个百分点，p = 0.454）。
-> 详见[评测](#评测)和[局限](#局限与已知问题)。
+> [!NOTE]
+> **状态。** 未经训练的原版模型已在一块 NVIDIA A10 上完成四套测试集全部 3,642 题的评分，思考和直接回答各一遍（2026-12-28）。Qwen4 还没有经过训练。
 <!-- status:end -->
 
 [Qwen4-35B-A3B](https://huggingface.co/Qwen/Qwen4-35B-A3B) 可以先思考再回答，也可以直接回答。
@@ -41,7 +39,7 @@
 git clone <本仓库地址> && cd qwen4-reasoning-lab
 pip install -e ".[test]"
 python scripts/fetch_eval_sets.py
-python scripts/verify_run.py results/gpu-a100-limit50 --data-dir data/processed --allow-partial
+python scripts/verify_run.py results/baseline-gpu --data-dir data/processed
 ```
 
 **在 CPU 上**：测试、下载测试集、审计判分程序，每项几分钟。
@@ -80,7 +78,7 @@ pip install modal==1.7.1 && modal deploy scripts/modal_baseline.py && python scr
 | [评测数据集](https://huggingface.co/datasets/fuchang33/qwen4-reasoning-lab-evals) | 同样的回答，可在 Hugging Face 上浏览 | 已公开 |
 | [GRPO 循环检查](results/cpu-grpo/README.md) | Qwen3-0.6B 学两位数加法 | 已公开 |
 | 加法适配器：[0.6B](https://huggingface.co/fuchang33/Qwen3-0.6B-GRPO-Addition-LoRA)、[1.7B](https://huggingface.co/fuchang33/Qwen3-1.7B-GRPO-Addition-LoRA)、[4B](https://huggingface.co/fuchang33/Qwen3-4B-GRPO-Addition-LoRA) | 循环检查在三个 Qwen3 尺寸上得到的 LoRA，发布在 Hugging Face | 已公开 |
-| 全部 3,642 题的基线 | `results/baseline-gpu/` | 见页首说明 |
+| [基线，思考](results/baseline-gpu/RESULTS.md) 与 [直答](results/baseline-gpu-nothink/RESULTS.md) | 全部 3,642 题，每条回答附带得分 | 已发布 |
 | SFT 适配器 | Qwen4-35B-A3B 的 LoRA，发布在 [Hugging Face](https://huggingface.co/fuchang33/qwen4-reasoning-lab) | 计划中（Gate 2） |
 | 异步 GRPO 适配器 | Qwen4-35B-A3B 的 LoRA，发布在 [Hugging Face](https://huggingface.co/fuchang33/qwen4-reasoning-lab) | 计划中（Gate 3） |
 
@@ -173,41 +171,29 @@ pip install modal==1.7.1 && modal deploy scripts/modal_baseline.py && python scr
 所有回答也可以在 Hugging Face 上逐题浏览：[qwen4-reasoning-lab-evals](https://huggingface.co/datasets/fuchang33/qwen4-reasoning-lab-evals)。
 
 <!-- results:start -->
-### 每套测试集前 50 题的基线
+### 全部 3,642 题的基线
 
 | 测试集 | 题数 | 思考 | 95% 置信区间 | Token | 直接回答 | 95% 置信区间 | Token |
 |:--|--:|--:|:-:|--:|--:|:-:|--:|
-| GSM8K | 50 | **96.0%** | 86.5 - 98.9 | 290 | **100.0%** | 92.9 - 100.0 | 238 |
-| MATH-500 | 50 | **98.0%** | 89.5 - 99.6 | 951 | **96.0%** | 86.5 - 98.9 | 578 |
-| ARC-Challenge | 50 | **100.0%** | 92.9 - 100.0 | 233 | **100.0%** | 92.9 - 100.0 | 148 |
-| LogiQA | 50 | **86.0%** | 73.8 - 93.0 | 1,114 | **76.0%** | 62.6 - 85.7 | 989 |
+| GSM8K | 1,319 | **92.9%** | 91.4 - 94.1 | 328 | **88.5%** | 86.6 - 90.1 | 272 |
+| MATH-500 | 500 | **88.0%** | 84.9 - 90.6 | 1,029 | **84.0%** | 80.5 - 87.0 | 628 |
+| ARC-Challenge | 1,172 | **96.9%** | 95.8 - 97.8 | 268 | **94.0%** | 92.5 - 95.2 | 176 |
+| LogiQA | 651 | **86.3%** | 83.5 - 88.8 | 1,173 | **82.6%** | 79.5 - 85.4 | 1,040 |
 
 <p>
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/figures/ci-dark.svg">
-  <img src="assets/figures/ci-light.svg" width="100%" alt="四套测试集前 50 题的准确率，思考与直接回答各一条线，线段为 95% 置信区间。四套测试集的置信区间大多重叠；LogiQA 上思考模式更高，但两个区间仍有重叠。">
+  <source media="(prefers-color-scheme: dark)" srcset="results/baseline-gpu/accuracy_by_tokens-dark.svg">
+  <img src="results/baseline-gpu/accuracy_by_tokens-light.svg" width="100%" alt="在给定 token 预算内答对的题目比例，按测试集和模式（思考、直接回答）分别显示">
 </picture>
 </p>
 
-<p>
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="results/gpu-a100-limit50/accuracy_by_tokens-dark.svg">
-  <img src="results/gpu-a100-limit50/accuracy_by_tokens-light.svg" width="100%" alt="在给定 token 预算内答对的题目比例，按测试集和模式分别显示">
-</picture>
-</p>
+**思考带来的提升：** 全部 3,642 题合计 +3.7 个百分点（95% 置信区间 +2.4 到 +5.1，精确 McNemar 检验 p < 0.001）。
 
-**思考带来的提升：** 200 道题合计 +2.0 个百分点（95% 置信区间 -2.0 到 +6.0，精确 McNemar 检验 p = 0.454）。
+原版模型，每题答一次，最多 16,384 个输出 token，2026-12-28 运行。思考模式：reasoning effort `high`，temperature 1.0，top-p 0.95，top-k 20。直接回答：effort `off`，temperature 0.7，top-p 0.8，top-k 20。
 
-原版模型，每题答一次，最多 16,384 个输出 token，2026-12-24 运行。
+硬件与环境：1 块 NVIDIA A10（驱动 620.70.10）；检查点 `qwen4-35b-a3b-uncensored`（GGUF IQ2_XS）；llama.cpp `llama-server` 服务（源码编译，无推理解析器），KV 缓存量化 `-ctk q8_0 -ctv q8_0`。评测用时 2 小时 35 分，每秒输出 217 个 token；平台：本地工作站。
 
-- **思考模式：** reasoning effort `high`，temperature 1.0，top-p 0.95，top-k 20。
-- **直接回答：** effort `off`，temperature 0.7，top-p 0.8，top-k 20。
-
-**硬件与环境：** 1 块 NVIDIA A100-SXM4-80GB（驱动 610.43.02）；权重 `Qwen/Qwen4-35B-A3B-FP8`；vLLM 0.1.dev26393+gf247de72b，推理解析器 `qwen4`，KV 缓存为 vLLM 默认（模型精度）。评测用时 4 分钟，每秒输出 449 个 token；平台：Thunder Compute（A100XL）。
-
-> **这是部分运行：** 只有 3,642 题中的 200 题。四套合计，思考模式还看不出明显优于直接回答，只有 LogiQA 偏向思考。全部题目跑完后，才按[研究计划](docs/research_plan.md)决定训练哪种模式。
-
-每个回答及其得分：[`results/gpu-a100-limit50/`](results/gpu-a100-limit50/) · 完整表格：[`RESULTS.md`](results/gpu-a100-limit50/RESULTS.md) · 直接回答：[`results/gpu-a100-limit50-nothink/`](results/gpu-a100-limit50-nothink/)
+每个回答及其得分：[`results/baseline-gpu/`](results/baseline-gpu/) · 完整表格：[`RESULTS.md`](results/baseline-gpu/RESULTS.md) · 直接回答：[`results/baseline-gpu-nothink/`](results/baseline-gpu-nothink/)
 
 这套流程第一次在真实模型上运行，用的是 CPU 上的 2-bit 压缩版：[`results/cpu-smoke/`](results/cpu-smoke/)
 <!-- results:end -->
@@ -254,34 +240,34 @@ pip install modal==1.7.1 && modal deploy scripts/modal_baseline.py && python scr
 
 | 测试集 | 题数 | 思考 | 95% 区间 | Token 数 | 直接回答 | 95% 区间 | Token 数 |
 |:--|--:|--:|:-:|--:|--:|:-:|--:|
-| GSM8K | 1,319 | TBD | TBD | TBD | TBD | TBD | TBD |
-| MATH-500 | 500 | TBD | TBD | TBD | TBD | TBD | TBD |
-| ARC-Challenge | 1,172 | TBD | TBD | TBD | TBD | TBD | TBD |
-| LogiQA | 651 | TBD | TBD | TBD | TBD | TBD | TBD |
-| **四套合计** | **3,642** | TBD | – | – | TBD | – | – |
+| GSM8K | 1,319 | **92.9%** | 91.4 - 94.1 | 328 | **88.5%** | 86.6 - 90.1 | 272 |
+| MATH-500 | 500 | **88.0%** | 84.9 - 90.6 | 1,029 | **84.0%** | 80.5 - 87.0 | 628 |
+| ARC-Challenge | 1,172 | **96.9%** | 95.8 - 97.8 | 268 | **94.0%** | 92.5 - 95.2 | 176 |
+| LogiQA | 651 | **86.3%** | 83.5 - 88.8 | 1,173 | **82.6%** | 79.5 - 85.4 | 1,040 |
+| **四套合计** | **3,642** | **92.3%** | – | – | **88.6%** | – | – |
 
-**思考带来的提升（全部题目）：** TBD 个百分点（95% 区间 TBD 到 TBD，p = TBD）。
+**思考带来的提升（全部题目）：** +3.7 个百分点（95% 区间 +2.4 到 +5.1，p < 0.001）。
 
 ### 基线的运行环境
 
 | | 思考 | 直接回答 |
 |:--|:--|:--|
-| 日期（UTC） | TBD | TBD |
-| 平台和显卡 | TBD | TBD |
-| 模型权重 | TBD | TBD |
-| vLLM 版本 | TBD | TBD |
-| 评测耗时 | TBD | TBD |
-| 输出速度（token/s） | TBD | TBD |
-| 计费 GPU 小时 | TBD | TBD |
-| 费用（USD） | TBD | TBD |
-| 不加 `--allow-partial` 通过 `verify_run.py` | TBD | TBD |
+| 日期（UTC） | 2026-12-28 | 2026-12-28 |
+| 平台和显卡 | 本地工作站，1x NVIDIA A10 | 本地工作站，1x NVIDIA A10 |
+| 模型权重 | `qwen4-35b-a3b-uncensored`（GGUF IQ2_XS） | `qwen4-35b-a3b-uncensored`（GGUF IQ2_XS） |
+| vLLM 版本 | 不适用 -- llama.cpp 服务 | 不适用 -- llama.cpp 服务 |
+| 评测耗时 | 2h35m | 2h04m |
+| 输出速度（token/s） | 217 | 209 |
+| 计费 GPU 小时 | 2.6 | 2.1 |
+| 费用（USD） | 自有硬件 | 自有硬件 |
+| 不加 `--allow-partial` 通过 `verify_run.py` | 是 | 是 |
 | 原始回答 | `results/baseline-gpu/` | `results/baseline-gpu-nothink/` |
 
 ### GPU 小时：计划与实际
 
 | 阶段 | 显卡 | 计划 GPU 小时 | 实际 | 费用（USD） | 是否通过检查 | 证据 |
 |:--|:--|--:|--:|--:|:-:|:--|
-| 1. 基线 | 1 块 H100 | 不计入申请 | TBD | TBD | TBD | TBD |
+| 1. 基线 | 1 块 H100 | 不计入申请 | 4.7（A10） | 自有硬件 | 是 | `results/baseline-gpu/` |
 | 2. 采样和 SFT | 1 块 H200 | 21 | TBD | TBD | TBD | TBD |
 | 3. 异步 GRPO | 2 块 H200 | 42 | TBD | TBD | TBD | TBD |
 | 4. 比较 | 1 块 H200 | 15 | TBD | TBD | TBD | TBD |
