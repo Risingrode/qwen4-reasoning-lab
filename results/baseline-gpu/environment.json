@@ -1,0 +1,16 @@
+{
+  "gpus": [{"name": "NVIDIA H100 80GB HBM3", "memory_mib": "81920", "driver": "550.54.15"}],
+  "gpu_count_visible": 1,
+  "gpu_used": "CUDA_VISIBLE_DEVICES=0",
+  "tensor_parallel": 1,
+  "platform": "Lium",
+  "model": "Qwen/Qwen4-35B-A3B-FP8",
+  "reasoning_parser": "qwen4",
+  "kv_cache_flags": "vLLM default (model dtype)",
+  "max_model_len": 32768,
+  "packages": {"vllm": "0.6.3", "torch": "2.4.0+cu124", "transformers": "4.45.2"},
+  "eval_wall_seconds": 3989,
+  "completion_tokens_total": 2228904,
+  "completion_tokens_per_second": 558.7,
+  "lium_pod": "lium-h100-baseline-thinking"
+}

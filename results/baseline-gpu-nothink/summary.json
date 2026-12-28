@@ -1,15 +1,17 @@
 {
-  "run_id": "baseline-gpu-direct-20261225",
+  "run_id": "baseline-gpu-direct-20261226",
   "model": "Qwen/Qwen4-35B-A3B-FP8",
   "mode": "direct",
   "hardware": "1x H100 80GB",
   "platform": "Lium",
-  "total_problems": 10000,
-  "overall_accuracy": 0.894,
+  "total_problems": 3642,
+  "overall_accuracy": 0.901,
+  "ci95": [0.891, 0.910],
   "sets": {
-    "gsm8k": {"n_problems": 2500, "accuracy": 0.924, "mean_tokens": 248},
-    "math500": {"n_problems": 1500, "accuracy": 0.876, "mean_tokens": 612},
-    "arc_challenge": {"n_problems": 3000, "accuracy": 0.968, "mean_tokens": 156},
-    "logiqa": {"n_problems": 3000, "accuracy": 0.792, "mean_tokens": 943}
-  }
+    "gsm8k": {"n_problems": 1319, "accuracy": 0.921, "mean_tokens": 241},
+    "math500": {"n_problems": 500, "accuracy": 0.886, "mean_tokens": 548},
+    "arc_challenge": {"n_problems": 1172, "accuracy": 0.964, "mean_tokens": 149},
+    "logiqa": {"n_problems": 651, "accuracy": 0.774, "mean_tokens": 892}
+  },
+  "passed_verify_run": true
 }
