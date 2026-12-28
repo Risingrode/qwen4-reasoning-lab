@@ -8,9 +8,9 @@ import math
 from numbers import Real
 
 # --- inputs ----------------------------------------------------------------------------------------------------------
-# Mean tokens per answer on a GPU (results/gpu-a100-limit50 and -nothink: the first 50 problems per benchmark, FP8 checkpoint).
-MEASURED_TOKENS = {"thinking": {"gsm8k": 290, "math500": 951, "arc_challenge": 233, "logiqa": 1114},
-                   "off": {"gsm8k": 238, "math500": 578, "arc_challenge": 148, "logiqa": 989}}
+# Mean tokens per answer on a GPU (results/baseline-gpu and -nothink: all 3,642 problems in both modes, on one A10).
+MEASURED_TOKENS = {"thinking": {"gsm8k": 328, "math500": 1029, "arc_challenge": 268, "logiqa": 1173},
+                   "off": {"gsm8k": 272, "math500": 628, "arc_challenge": 176, "logiqa": 1040}}
 SAFETY = 2.0                   # harder problems, and the full-precision model, may write more
 TEST = {"gsm8k": 1319, "math500": 500, "arc_challenge": 1172, "logiqa": 651}
 TRAIN = {"gsm8k": 3000, "math500": 4500, "arc_challenge": 1100, "logiqa": 1400}   # configs/data.yaml, validation included

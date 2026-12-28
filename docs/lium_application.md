@@ -46,14 +46,14 @@ run, the training target is more right answers in the direct mode.
 rows that overlapped a test set were removed. The training code has run real TRL steps on a small random Qwen4 on a CPU. The four
 test sets together can show a gain of about 1.3 points.
 
-**Request: 97 H200 GPU-hours.** A stage that fails its check ends the spending, and unused credit stays unused.
+**Request: 101 H200 GPU-hours.** A stage that fails its check ends the spending, and unused credit stays unused.
 
 | Stage | GPUs | GPU-hours |
 |---|---|---|
-| Sampling, SFT and its validation | 1x H200 | 21 |
-| Async GRPO: one GPU generates, one trains | 2x H200 | 42 |
-| Final comparison: three models, 8 answers per problem | 1x H200 | 15 |
-| Reserve, 25% | | 19 |
+| Sampling, SFT and its validation | 1x H200 | 22 |
+| Async GRPO: one GPU generates, one trains | 2x H200 | 43 |
+| Final comparison: three models, 8 answers per problem | 1x H200 | 16 |
+| Reserve, 25% | | 20 |
 
 The derivation is in the repository: https://github.com/Risingrode/qwen4-reasoning-lab/blob/master/docs/compute_budget.md
 

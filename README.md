@@ -272,11 +272,11 @@ Filled in by hand after each GPU run. `TBD` means **not measured yet**.
 | Stage | GPU | Planned GPU-hours | Used | Cost (USD) | Passed its check? | Evidence |
 |:--|:--|--:|--:|--:|:-:|:--|
 | 1. Baseline | 1x H100 | not in the request | 4.7 (A10) | own hardware | yes | `results/baseline-gpu/` |
-| 2. Sampling and SFT | 1x H200 | 21 | TBD | TBD | TBD | TBD |
-| 3. Async GRPO | 2x H200 | 42 | TBD | TBD | TBD | TBD |
-| 4. Comparison | 1x H200 | 15 | TBD | TBD | TBD | TBD |
-| Reserve, 25% | | 19 | TBD | TBD | – | TBD |
-| **Total, stages 2 to 4 and reserve** | | **97** | TBD | TBD | | |
+| 2. Sampling and SFT | 1x H200 | 22 | TBD | TBD | TBD | TBD |
+| 3. Async GRPO | 2x H200 | 43 | TBD | TBD | TBD | TBD |
+| 4. Comparison | 1x H200 | 16 | TBD | TBD | TBD | TBD |
+| Reserve, 25% | | 20 | TBD | TBD | – | TBD |
+| **Total, stages 2 to 4 and reserve** | | **101** | TBD | TBD | | |
 
 ## Training recipe
 
@@ -312,32 +312,32 @@ Start with the [two-GPU check](docs/gate0_smoke_test.md).
 
 ## Plan & budget
 
-After the baseline, roughly **97 H200 GPU-hours** are needed (about \$362 to \$559 at Lium prices). If any stage fails its check, stop spending.
+After the baseline, roughly **101 H200 GPU-hours** are needed (about \$376 to \$581 at Lium prices). If any stage fails its check, stop spending.
 
 **Prerequisite for requesting compute:** the stage 1 baseline must pass in full. That means all 3,642 problems evaluated in both modes, with every number recomputed from the raw answers. The status at the top says how far it is. Compute for the stages below is requested only after that.
 
 <p>
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/figures/budget-en-dark.svg">
-  <img src="assets/figures/budget-en-light.svg" width="100%" alt="H200 GPU-hour allocation, 97 hours in total: sampling and SFT 21 hours, async GRPO 42 hours, comparison 15 hours, reserve 19 hours.">
+  <img src="assets/figures/budget-en-light.svg" width="100%" alt="H200 GPU-hour allocation, 101 hours in total: sampling and SFT 22 hours, async GRPO 43 hours, comparison 16 hours, reserve 20 hours.">
 </picture>
 </p>
 
 | Stage | Pass condition | H200 hours |
 |:--|:--|--:|
 | **1. Baseline** | All 3,642 problems evaluated in both modes, every number recomputed from raw answers | Not counted: one H100, at most \$10 |
-| **2. Sampling and SFT** | The selected checkpoint is no worse than the base model on validation | 21 |
-| **3. Async GRPO** | Reward rises, and the rise holds on validation | 42 |
-| **4. Comparison** | Three models, 8 answers per problem; public report, adapters, and all answers | 15 |
-| Reserve, 25% | | 19 |
+| **2. Sampling and SFT** | The selected checkpoint is no worse than the base model on validation | 22 |
+| **3. Async GRPO** | Reward rises, and the rise holds on validation | 43 |
+| **4. Comparison** | Three models, 8 answers per problem; public report, adapters, and all answers | 16 |
+| Reserve, 25% | | 20 |
 
 [How the hours were calculated](docs/compute_budget.md)
 
 ## Limitations & known issues
 
 1. **No trained model yet.** Nothing here shows that training helps. Until the adapters are released, use the base model.
-2. **Small samples decide little.** With 50 problems per benchmark, even a perfect score is compatible with a true accuracy of 93%.
-   The status at the top says how many problems are scored.
+2. **Small samples decide little.** The early 50-problem runs showed it: even a perfect score was compatible with a true accuracy
+   of 93%. The full baseline scores all 3,642 problems; the status at the top says how many are scored.
 3. **The model may be too strong for these test sets.** With thinking it scores
    [95.3% on AIME 2025](https://huggingface.co/ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF). Training then aims for shorter answers.
 4. **Most weights stay frozen.** LoRA does not touch the 256 routed experts or the n-gram tables.

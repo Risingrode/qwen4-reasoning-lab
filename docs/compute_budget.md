@@ -1,26 +1,26 @@
 # Compute budget
 
-About **97 H200 GPU-hours** for Gates 2 to 4, or $362 to $559 at Lium's prices. Gates 0 and 1
+About **101 H200 GPU-hours** for Gates 2 to 4, or $376 to $581 at Lium's prices. Gates 0 and 1
 (the baseline, at most $10 on one H100) come first and are not part of the request.
 
 `python -m qwen4lab.budget` computes both tables from the inputs listed below, and a test keeps this page equal to its output.
 
 | Stage | GPUs | Hours | GPU-hours | Basis |
 |:--|--:|--:|--:|:--|
-| Sampling for SFT and GRPO | 1 | 9.9 | 9.9 | 10,000 problems, 4 answers each, both modes |
-| SFT | 1 | 7.7 | 7.7 | 3 runs of up to 3,000 rows, at GRPO's rate of trained tokens |
+| Sampling for SFT and GRPO | 1 | 10.7 | 10.7 | 10,000 problems, 4 answers each, both modes |
+| SFT | 1 | 8.3 | 8.3 | 3 runs of up to 3,000 rows, at GRPO's rate of trained tokens |
 | GRPO | 2 | 18.6 | 37.2 | 20 trial updates, the main run of 300, one repeat |
-| Checkpoint choice | 1 | 4.0 | 4.0 | 20 checkpoints on 1,000 validation problems |
-| Final comparison | 1 | 14.2 | 14.2 | 3 models, 3,642 problems, 8 answers in the trained mode, 1 in the other |
+| Checkpoint choice | 1 | 4.4 | 4.4 | 20 checkpoints on 1,000 validation problems |
+| Final comparison | 1 | 15.5 | 15.5 | 3 models, 3,642 problems, 8 answers in the trained mode, 1 in the other |
 | Starting pods | 1 | 4.7 | 4.7 | 3 single-GPU and 2 two-GPU pods |
-| Reserve, 25% | | | 19.4 | reruns and stopped spot pods |
-| **Total** | | | **97** | |
+| Reserve, 25% | | | 20.2 | reruns and stopped spot pods |
+| **Total** | | | **101** | |
 
 | H200 price per GPU-hour | Total |
 |--:|--:|
-| $3.73 | $362 |
-| $4.46 | $433 |
-| $5.76 | $559 |
+| $3.73 | $376 |
+| $4.46 | $450 |
+| $5.76 | $581 |
 
 Lium listed H200s at $3.73 to $5.76 per GPU-hour on 2026-12-24 ([lium.io/gpu/h200](https://lium.io/gpu/h200)); it bills by the
 second, and granted credit expires after 90 days.
