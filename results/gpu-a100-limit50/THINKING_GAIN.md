@@ -1,4 +1,4 @@
-| benchmark | n | base | tuned | diff (pts) | 95% CI (pts) | p |
+| benchmark | n | direct | thinking | diff (pts) | 95% CI (pts) | p |
 |---|---|---|---|---|---|---|
 | **all (primary)** | 200 | 93.0 | 95.0 | +2.0 | [-2.0, +6.0] | 0.454 |
 | gsm8k | 50 | 100.0 | 96.0 | -4.0 | [-10.0, +0.0] | 1.000 (Holm) |
